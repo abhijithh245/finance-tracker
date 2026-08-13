@@ -1,0 +1,3292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Investment Tracker — Jul 2026 → April 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #000000;
+  --card: #050505;
+  --card2: #0a0a0a;
+  --border: #222222;
+  --border2: #333333;
+  --gold: #f0b429;
+  --gold-dim: rgba(240,180,41,0.12);
+  --green: #34d399;
+  --green-dim: rgba(52,211,153,0.1);
+  --blue: #60a5fa;
+  --blue-dim: rgba(96,165,250,0.1);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.1);
+  --red: #f87171;
+  --red-dim: rgba(248,113,113,0.1);
+  --teal: #2dd4bf;
+  --text: #ffffff;
+  --text2: #cccccc;
+  --text3: #999999;
+  --font: 'Plus Jakarta Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --serif: 'DM Serif Display', serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ═══ HEADER ═══ */
+header {
+  background: linear-gradient(160deg, #000000 0%, #050505 60%, #000000 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 36px 32px 28px;
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(12px);
+}
+.header-inner { max-width: 1200px; margin: 0 auto; }
+.header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.header-title { font-family: var(--serif); font-size: 26px; line-height: 1.2; }
+.header-title span { color: var(--gold); }
+.header-sub { font-size: 12px; color: var(--text2); margin-top: 4px; font-family: var(--mono); letter-spacing: 1px; }
+
+/* ═══ GOAL CARDS ═══ */
+.goals-bar {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  margin-top: 20px;
+}
+@media(max-width:700px){ .goals-bar { grid-template-columns: 1fr 1fr; } }
+@media(max-width:700px){ #sumBarGrid { grid-template-columns: 1fr 1fr !important; } }
+@media(max-width:700px){ #sumBarGrid > div { border-right: none !important; border-bottom: 1px solid var(--border); } }
+.goal-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.goal-label { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--text2); font-family: var(--mono); }
+.goal-numbers { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0 8px; }
+.goal-current { font-size: 18px; font-weight: 700; font-family: var(--mono); }
+.goal-target {
+  font-size: 11px; color: var(--text3); font-family: var(--mono);
+  cursor: pointer; transition: color 0.15s; user-select: none;
+  display: flex; align-items: center; gap: 4px;
+}
+.goal-target:hover { color: var(--text2); }
+.goal-target .edit-icon { opacity: 0; transition: opacity 0.15s; font-size: 10px; }
+.goal-target:hover .edit-icon { opacity: 1; }
+.goal-target-wrap { position: relative; }
+.goal-target-input {
+  background: rgba(255,255,255,0.06); border: 1px solid var(--blue);
+  border-radius: 5px; color: var(--text); font-family: var(--mono);
+  font-size: 11px; width: 90px; outline: none; padding: 2px 6px;
+}
+.progress-track { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 5px; border-radius: 3px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+.goal-pct { font-size: 10px; color: var(--text2); font-family: var(--mono); margin-top: 5px; }
+
+/* ═══ TABS ═══ */
+.tab-bar {
+  max-width: 1200px; margin: 28px auto 0;
+  display: flex; gap: 4px;
+  border-bottom: 1px solid var(--border);
+  padding: 0 8px;
+}
+.tab-btn {
+  background: none; border: none; cursor: pointer;
+  padding: 10px 18px;
+  font-family: var(--font); font-size: 13px; font-weight: 500;
+  color: var(--text2);
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  position: relative; bottom: -1px;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+/* ═══ MAIN ═══ */
+main { max-width: 1200px; margin: 0 auto; padding: 28px 16px 100px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ═══ TRACKER TABLE ═══ */
+.phase-label {
+  font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--text3); font-family: var(--mono);
+  padding: 8px 0 4px;
+}
+.tracker-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); }
+table.tracker { width: 100%; border-collapse: collapse; min-width: 780px; }
+table.tracker thead tr:first-child th {
+  background: #000000;
+  padding: 12px 14px;
+  font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+  border-bottom: 1px solid var(--border2);
+}
+table.tracker th {
+  padding: 8px 10px; font-size: 10px; color: var(--text2);
+  font-family: var(--mono); letter-spacing: 1px; text-transform: uppercase;
+  border-bottom: 2px solid var(--border);
+}
+table.tracker th:first-child { text-align: left; }
+table.tracker td {
+  padding: 0; border-bottom: 1px solid rgba(31,42,63,0.5);
+  text-align: center; vertical-align: middle;
+}
+table.tracker td.month-cell {
+  text-align: left; padding: 14px 14px;
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+table.tracker td.month-cell .phase-tag {
+  display: block; font-size: 10px; color: var(--text3); font-family: var(--mono); font-weight: 400; margin-top: 2px;
+}
+table.tracker tr.lump-row td { background: rgba(240,180,41,0.03); }
+table.tracker tr:hover td { background: rgba(255,255,255,0.015); }
+table.tracker tr.done td { opacity: 0.55; }
+table.tracker tfoot td {
+  padding: 12px 14px; border-top: 2px solid var(--border);
+  font-family: var(--mono); font-size: 12px; font-weight: 600;
+  text-align: center;
+}
+
+/* CUSTOM CHECKBOX */
+.cb-cell { padding: 10px 8px !important; }
+.cb-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  cursor: pointer; user-select: none;
+}
+.cb-wrap input[type=checkbox] { display: none; }
+.cb-box {
+  width: 26px; height: 26px; border-radius: 7px;
+  border: 2px solid var(--border2);
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.18s; font-size: 13px;
+}
+.cb-wrap:hover .cb-box { border-color: var(--text2); }
+.cb-wrap input:checked ~ .cb-box {
+  background: var(--green); border-color: var(--green);
+  color: #0a1510;
+}
+.cb-wrap input:checked ~ .cb-box::after { content: '✓'; font-weight: 700; font-size: 14px; }
+.cb-amount { font-size: 10px; font-family: var(--mono); color: var(--text3); }
+.cb-wrap input:checked ~ .cb-amount { color: var(--green); }
+.cb-gold input:checked ~ .cb-box { background: var(--gold); border-color: var(--gold); color: #1a0f00; }
+.cb-gold input:checked ~ .cb-amount { color: var(--gold); }
+.cb-liquid input:checked ~ .cb-box { background: var(--teal); border-color: var(--teal); color: #001a17; }
+.cb-liquid input:checked ~ .cb-amount { color: var(--teal); }
+.cb-bank input:checked ~ .cb-box { background: var(--purple); border-color: var(--purple); color: #0d0a1a; }
+.cb-bank input:checked ~ .cb-amount { color: var(--purple); }
+.cb-lump input:checked ~ .cb-box { background: var(--gold); border-color: var(--gold); color: #1a0f00; }
+.cb-lump input:checked ~ .cb-amount { color: var(--gold); }
+
+.cb-equity input:checked ~ .cb-box { background: var(--blue); border-color: var(--blue); color: #050505; }
+.cb-equity input:checked ~ .cb-amount { color: var(--blue); }
+
+/* VARIABLE INCOME INPUTS */
+.income-inputs-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 16px;
+  margin: 4px 0;
+  width: 100%;
+}
+.income-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.income-field-label {
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.income-input-wrap {
+  display: flex;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 2px 8px;
+  transition: border-color 0.15s;
+}
+.income-input-wrap:focus-within {
+  border-color: var(--blue);
+}
+.income-prefix {
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--text2);
+  margin-right: 4px;
+}
+.income-inline-input {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  width: 90px;
+  outline: none;
+  padding: 4px 0;
+}
+.income-inline-input::-webkit-outer-spin-button,
+.income-inline-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.income-inline-input[type=number] {
+  -moz-appearance: textfield;
+}
+.income-toggle-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border2);
+  color: var(--text3);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+  line-height: 1.2;
+}
+.income-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text2);
+  border-color: var(--text3);
+}
+.income-toggle-btn.income-toggle-active {
+  background: var(--gold-dim);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* LUMP SUM DEPOSIT INPUTS */
+.li-input-wrap {
+  display: flex;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(240, 180, 41, 0.3);
+  border-radius: 6px;
+  padding: 2px 8px;
+  margin-top: 6px;
+  transition: border-color 0.15s;
+}
+.li-input-wrap:focus-within {
+  border-color: var(--gold);
+}
+.lump-deposit-input {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  width: 100%;
+  outline: none;
+  padding: 4px 0;
+}
+.lump-deposit-input::-webkit-outer-spin-button,
+.lump-deposit-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.lump-deposit-input[type=number] {
+  -moz-appearance: textfield;
+}
+
+.status-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  font-size: 13px; background: var(--border);
+  transition: all 0.2s;
+}
+.status-badge.complete { background: var(--green-dim); color: var(--green); }
+
+/* ═══ LUMP SUM ═══ */
+.lump-section {
+  background: var(--gold-dim);
+  border: 1px solid rgba(240,180,41,0.2);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+}
+.lump-section h3 { font-size: 12px; font-family: var(--mono); letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+.lump-items { display: flex; gap: 12px; flex-wrap: wrap; }
+.lump-item {
+  background: rgba(0,0,0,0.2); border-radius: 10px; padding: 10px 14px;
+  border: 1px solid rgba(240,180,41,0.2);
+  transition: all 0.2s;
+}
+.lump-item:hover { border-color: var(--gold); }
+.lump-item.checked { background: rgba(240,180,41,0.15); border-color: var(--gold); }
+.lump-item .li-fund { font-size: 11px; color: var(--text2); }
+.lump-item .li-amt { font-family: var(--mono); font-size: 15px; font-weight: 600; color: var(--gold); margin-top: 2px; }
+.lump-item.checked .li-fund::after { content: ' ✓'; }
+
+/* ═══ MANUAL INVESTMENTS ═══ */
+.manual-section {
+  margin-top: 28px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.manual-section-header {
+  padding: 13px 18px;
+  background: rgba(255,255,255,0.02);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.manual-section-title {
+  font-size: 11px; font-family: var(--mono); letter-spacing: 2px;
+  text-transform: uppercase; color: var(--text2);
+}
+.manual-total-row {
+  display: flex; gap: 16px; flex-wrap: wrap;
+}
+.manual-total-chip {
+  font-size: 11px; font-family: var(--mono);
+  padding: 2px 8px; border-radius: 4px; font-weight: 600;
+}
+.manual-empty {
+  padding: 28px; text-align: center; color: var(--text3); font-size: 13px;
+}
+.manual-empty span { display: block; font-size: 26px; margin-bottom: 6px; opacity: 0.4; }
+.manual-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 18px;
+  border-bottom: 1px solid rgba(31,42,63,0.45);
+  transition: background 0.15s;
+}
+.manual-item:last-child { border-bottom: none; }
+.manual-item:hover { background: rgba(255,255,255,0.015); }
+.manual-type-dot {
+  width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+}
+.manual-info { flex: 1; min-width: 0; }
+.manual-item-label { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.manual-item-meta { font-size: 11px; color: var(--text3); font-family: var(--mono); margin-top: 1px; }
+.manual-item-amount { font-family: var(--mono); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.manual-del-btn {
+  background: none; border: none; color: var(--text3); cursor: pointer;
+  font-size: 15px; padding: 4px 8px; border-radius: 5px; transition: all 0.15s; flex-shrink: 0;
+}
+.manual-del-btn:hover { color: var(--red); background: var(--red-dim); }
+
+/* ═══ FAB ═══ */
+.fab {
+  position: fixed; bottom: 28px; right: 28px;
+  width: 58px; height: 58px; border-radius: 50%;
+  background: var(--blue); color: #000;
+  border: none; cursor: pointer;
+  font-size: 30px; font-weight: 300; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 24px rgba(96,165,250,0.45);
+  transition: all 0.2s; z-index: 200;
+}
+.fab:hover { transform: scale(1.1) rotate(90deg); background: #93c5fd; }
+
+/* ═══ MODALS ═══ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(8px);
+  z-index: 400; display: none;
+  align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: #0c0c0c;
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 28px;
+  width: 100%; max-width: 460px;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-title { font-family: var(--serif); font-size: 22px; margin-bottom: 22px; }
+.modal-field { margin-bottom: 16px; }
+.modal-label {
+  display: block; font-size: 10px; font-family: var(--mono); color: var(--text3);
+  letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 7px;
+}
+.modal-input, .modal-select {
+  width: 100%; background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border2); border-radius: 9px;
+  color: var(--text); font-family: var(--font); font-size: 14px;
+  padding: 11px 13px; outline: none; transition: border-color 0.2s;
+}
+.modal-input:focus, .modal-select:focus { border-color: var(--blue); }
+.modal-select { appearance: none; cursor: pointer; }
+.modal-select option {
+  background: #0c0c0c;
+  color: var(--text);
+}
+
+/* Type selector buttons */
+.type-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.type-btn {
+  flex: 1; min-width: 90px;
+  padding: 9px 12px; border-radius: 9px;
+  border: 1px solid var(--border2); background: transparent;
+  color: var(--text3); cursor: pointer; font-size: 12px;
+  font-family: var(--font); transition: all 0.15s; text-align: center;
+}
+.type-btn.sel-equity  { background: var(--blue-dim);   border-color: var(--blue);   color: var(--blue);   }
+.type-btn.sel-gold    { background: var(--gold-dim);   border-color: var(--gold);   color: var(--gold);   }
+.type-btn.sel-liquid  { background: rgba(45,212,191,0.1); border-color: var(--teal); color: var(--teal); }
+.type-btn.sel-bank    { background: var(--purple-dim); border-color: var(--purple); color: var(--purple); }
+
+.modal-actions { display: flex; gap: 10px; margin-top: 24px; }
+.btn-primary {
+  flex: 1; background: var(--blue); color: #000;
+  border: none; border-radius: 9px; padding: 12px 20px;
+  font-family: var(--font); font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-primary:hover { background: #93c5fd; }
+.btn-cancel {
+  background: transparent; border: 1px solid var(--border2); color: var(--text2);
+  border-radius: 9px; padding: 12px 20px;
+  font-family: var(--font); font-size: 14px; cursor: pointer; transition: all 0.2s;
+}
+.btn-cancel:hover { border-color: var(--text2); color: var(--text); }
+
+/* ═══ INSIGHTS ═══ */
+.insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media(max-width:700px){ .insight-grid { grid-template-columns: 1fr; } }
+.insight-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+}
+.insight-card h3 {
+  font-size: 13px; font-weight: 700; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.ic-icon { font-size: 18px; }
+.insight-card p, .insight-card li { font-size: 13px; color: var(--text2); line-height: 1.7; }
+.insight-card ul { padding-left: 16px; display: flex; flex-direction: column; gap: 6px; }
+.verdict {
+  display: inline-block; padding: 2px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 600; font-family: var(--mono); margin-left: 8px;
+}
+.verdict.yes { background: var(--green-dim); color: var(--green); }
+.verdict.no { background: var(--red-dim); color: var(--red); }
+.verdict.maybe { background: var(--gold-dim); color: var(--gold); }
+.liquid-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.liquid-table th {
+  text-align: left; padding: 8px 10px;
+  font-size: 10px; color: var(--text2); font-family: var(--mono);
+  letter-spacing: 1px; text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+.liquid-table td { padding: 10px 10px; font-size: 12.5px; border-bottom: 1px solid rgba(31,42,63,0.4); vertical-align: top; }
+.liquid-table tr:last-child td { border-bottom: none; }
+.liquid-table td:nth-child(2) { font-family: var(--mono); color: var(--green); }
+.star { color: var(--gold); font-size: 11px; }
+.top-pick { background: rgba(52,211,153,0.05); }
+.overlap-item { margin-bottom: 12px; }
+.overlap-label { font-size: 12px; color: var(--text); margin-bottom: 4px; display: flex; justify-content: space-between; }
+.overlap-bar-wrap { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.overlap-bar { height: 8px; border-radius: 4px; }
+.overlap-note { font-size: 11px; color: var(--text2); margin-top: 3px; }
+.tax-table { width: 100%; border-collapse: collapse; }
+.tax-table th { text-align: left; padding: 8px; font-size: 10px; color: var(--text2); font-family: var(--mono); letter-spacing: 1px; border-bottom: 1px solid var(--border); }
+.tax-table td { padding: 10px 8px; font-size: 12.5px; border-bottom: 1px solid rgba(31,42,63,0.4); }
+.tax-table tr:last-child td { border-bottom: none; }
+
+/* ═══ UTILITY ═══ */
+.section-title { font-family: var(--serif); font-size: 20px; margin-bottom: 18px; }
+.tag { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-family: var(--mono); font-weight: 600; }
+.tag-green { background: var(--green-dim); color: var(--green); }
+.tag-gold { background: var(--gold-dim); color: var(--gold); }
+.tag-blue { background: var(--blue-dim); color: var(--blue); }
+.tag-red { background: var(--red-dim); color: var(--red); }
+.tag-purple { background: var(--purple-dim); color: var(--purple); }
+hr.divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+.callout {
+  background: linear-gradient(135deg, rgba(96,165,250,0.06), rgba(167,139,250,0.04));
+  border: 1px solid rgba(96,165,250,0.15); border-radius: 12px; padding: 16px 20px;
+  font-size: 13px; color: var(--text2); line-height: 1.7; margin-top: 16px;
+}
+.callout strong { color: var(--text); }
+.reset-btn {
+  background: none; border: 1px solid var(--border); color: var(--text2);
+  border-radius: 8px; padding: 6px 14px; cursor: pointer; font-family: var(--font); font-size: 12px;
+  transition: all 0.2s;
+}
+.reset-btn:hover { border-color: var(--red); color: var(--red); }
+.save-ok { font-size: 11px; color: var(--green); font-family: var(--mono); opacity: 0; transition: opacity 0.4s; }
+.save-ok.show { opacity: 1; }
+.full-width { grid-column: 1 / -1; }
+
+/* ═══ ACCOUNTS BAR ═══ */
+.accounts-bar {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; gap: 12px;
+  overflow-x: auto;
+  padding: 12px 4px;
+  margin-top: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border2) transparent;
+}
+.accounts-bar::-webkit-scrollbar {
+  height: 5px;
+}
+.accounts-bar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.accounts-bar::-webkit-scrollbar-thumb {
+  background: var(--border2);
+  border-radius: 3px;
+}
+.account-card {
+  flex: 0 0 155px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 8px 12px;
+  transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.account-card:hover {
+  border-color: var(--blue);
+  background: rgba(96,165,250,0.05);
+  transform: translateY(-2px);
+}
+.account-name {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text2); font-family: var(--mono);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.account-balance {
+  font-size: 15px; font-weight: 700; font-family: var(--mono); color: var(--text); margin-top: 3px;
+}
+.add-account-card {
+  flex: 0 0 120px;
+  background: transparent;
+  border: 1px dashed var(--border2);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--text3);
+}
+.add-account-card:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: rgba(96,165,250,0.03);
+}
+
+/* ═══ DRAG AND DROP ═══ */
+.account-card[draggable] { cursor: grab; }
+.account-card[draggable]:active { cursor: grabbing; }
+.account-card.dragging {
+  opacity: 0.35;
+  transform: scale(0.97);
+  border-color: var(--blue) !important;
+  box-shadow: 0 0 0 2px rgba(96,165,250,0.25);
+}
+.account-card.drag-over {
+  border-color: var(--blue) !important;
+  background: rgba(96,165,250,0.10) !important;
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 8px 24px rgba(96,165,250,0.2);
+}
+.accounts-bar.drag-active { user-select: none; }
+.drag-handle {
+  position: absolute;
+  top: 5px; right: 6px;
+  font-size: 10px;
+  color: var(--border2);
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+  line-height: 1;
+}
+.account-card:hover .drag-handle { opacity: 1; }
+
+/* ═══ NET WORTH BOX ═══ */
+.networth-box {
+  max-width: 1200px; margin: 20px auto 0;
+  background: linear-gradient(135deg, rgba(96,165,250,0.07) 0%, rgba(167,139,250,0.05) 50%, rgba(45,212,191,0.05) 100%);
+  border: 1px solid rgba(96,165,250,0.2);
+  border-radius: 16px;
+  padding: 18px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  position: relative;
+  overflow: hidden;
+}
+.networth-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(96,165,250,0.06) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 50%, rgba(167,139,250,0.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+.networth-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.networth-label {
+  font-size: 10px;
+  font-family: var(--mono);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+.networth-amount {
+  font-family: var(--mono);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  background: linear-gradient(90deg, #93c5fd, #c4b5fd, #5eead4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.1;
+}
+.networth-sub {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: var(--mono);
+  margin-top: 2px;
+}
+.networth-breakdown {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.nw-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 10px;
+  padding: 7px 12px;
+  min-width: 90px;
+}
+.nw-chip-label {
+  font-size: 9px;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text3);
+  margin-bottom: 3px;
+}
+.nw-chip-val {
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--mono);
+}
+
+/* Transaction Toggle */
+.tx-toggle { display: flex; background: rgba(255,255,255,0.04); border-radius: 9px; padding: 4px; margin-bottom: 20px; }
+.tx-toggle-btn { flex: 1; border: none; background: transparent; padding: 8px 0; border-radius: 6px; color: var(--text3); font-family: var(--font); font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+.tx-toggle-btn.active.add { background: var(--blue); color: #000; }
+.tx-toggle-btn.active.sub { background: var(--red); color: #000; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+</head>
+<body>
+
+<!-- ══════════ STICKY HEADER ══════════ -->
+<header>
+  <div class="header-inner">
+    <div class="header-top">
+      <div>
+        <div class="header-title">Investment Tracker <span>2026–27</span></div>
+        <div class="header-sub" id="headerSub">Jul 2026 → Apr 2027 · ₹10,000/mo income · Student Plan</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <span class="save-ok" id="saveOk" style="margin-right:10px;">✓ Saved</span>
+        <button class="reset-btn" onclick="toggleNetWorth()" id="toggleNWBtn">👁️ Hide Net Worth</button>
+        <button class="reset-btn" onclick="toggleLumpSum()" id="toggleLumpBtn">👁️ Hide Lump Sum</button>
+        <button class="reset-btn" onclick="resetAll()">↺ Reset All</button>
+      </div>
+    </div>
+
+    <!-- NET WORTH BOX -->
+    <div class="networth-box" id="networthBox">
+      <div class="networth-left">
+        <div class="networth-label">💰 Total Net Worth</div>
+        <div class="networth-amount" id="networthAmount">₹0.00</div>
+        <div class="networth-sub" id="networthSub">Across all accounts</div>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+        <div class="networth-breakdown" id="networthBreakdown"></div>
+        <div style="display:flex; align-items:center; gap:6px; font-size:10px; font-family:var(--mono); color:var(--text3);">
+          🇺🇸 1 USD =
+          <span id="fxRateDisplay"
+            onclick="startEditFxRate()"
+            title="Click to update exchange rate"
+            style="color:var(--gold); cursor:pointer; border-bottom:1px dashed rgba(240,180,41,0.4); padding-bottom:1px;"
+          >84.50</span>
+          INR
+          <span style="opacity:0.4;">(click to edit)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACCOUNTS BAR -->
+    <div class="accounts-bar" id="accountsBar">
+      <!-- Dynamically populated -->
+    </div>
+  </div>
+</header>
+
+
+
+<main>
+
+<!-- ══════════════════════════════════════════════
+     TAB 1: TRACKER
+══════════════════════════════════════════════ -->
+<div class="tab-panel active" id="tab-tracker">
+
+  <!-- LUMP SUM SECTION -->
+  <div class="lump-section" id="lumpSumSection">
+    <h3>🏆 July 2026 — Lump Sum Deployment <span style="color:var(--text3); font-weight:400;">(Prize Money: ₹16,200 after gifts)</span></h3>
+    <p style="font-size:11px; color:var(--text3); font-family:var(--mono); margin-bottom:12px;">Type in how much you actually deposited for each fund. Leave blank if not yet done.</p>
+    <div class="lump-items">
+      <div class="lump-item" id="ls-pp">
+        <div class="li-fund">Parag Parikh Flexi Cap</div>
+        <div class="li-plan">Planned: <span style="color:var(--gold)">₹5,000</span></div>
+        <div class="li-input-wrap">
+          <span style="font-size:12px; color:var(--gold); font-family:var(--mono);">₹</span>
+          <input type="number" class="lump-deposit-input" placeholder="Deposited..." 
+            oninput="setLumpDeposit('ls-pp', this.value)"
+            onchange="setLumpDeposit('ls-pp', this.value)">
+        </div>
+      </div>
+      <div class="lump-item" id="ls-midcap">
+        <div class="li-fund">Midcap Index Fund</div>
+        <div class="li-plan">Planned: <span style="color:var(--gold)">₹3,500</span></div>
+        <div class="li-input-wrap">
+          <span style="font-size:12px; color:var(--gold); font-family:var(--mono);">₹</span>
+          <input type="number" class="lump-deposit-input" placeholder="Deposited..."
+            oninput="setLumpDeposit('ls-midcap', this.value)"
+            onchange="setLumpDeposit('ls-midcap', this.value)">
+        </div>
+      </div>
+      <div class="lump-item" id="ls-nifty">
+        <div class="li-fund">Small Cap Index Fund</div>
+        <div class="li-plan">Planned: <span style="color:var(--gold)">₹3,700</span></div>
+        <div class="li-input-wrap">
+          <span style="font-size:12px; color:var(--gold); font-family:var(--mono);">₹</span>
+          <input type="number" class="lump-deposit-input" placeholder="Deposited..."
+            oninput="setLumpDeposit('ls-nifty', this.value)"
+            onchange="setLumpDeposit('ls-nifty', this.value)">
+        </div>
+      </div>
+      <div class="lump-item" id="ls-liquid">
+        <div class="li-fund">Liquid Fund (head start)</div>
+        <div class="li-plan">Planned: <span style="color:var(--gold)">₹2,000</span></div>
+        <div class="li-input-wrap">
+          <span style="font-size:12px; color:var(--gold); font-family:var(--mono);">₹</span>
+          <input type="number" class="lump-deposit-input" placeholder="Deposited..."
+            oninput="setLumpDeposit('ls-liquid', this.value)"
+            onchange="setLumpDeposit('ls-liquid', this.value)">
+        </div>
+      </div>
+      <div class="lump-item" id="ls-bank">
+        <div class="li-fund">Bank Balance</div>
+        <div class="li-plan">Planned: <span style="color:var(--gold)">₹0</span></div>
+        <div class="li-input-wrap">
+          <span style="font-size:12px; color:var(--gold); font-family:var(--mono);">₹</span>
+          <input type="number" class="lump-deposit-input" placeholder="Deposited..."
+            oninput="setLumpDeposit('ls-bank', this.value)"
+            onchange="setLumpDeposit('ls-bank', this.value)">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOAL PROGRESS & SUMMARY BOXES (moved above Phase 1) -->
+  <div class="goals-bar" style="margin-bottom:24px;">
+    <!-- Equity -->
+    <div class="goal-card">
+      <div class="goal-label">Total Equity Value</div>
+      <div class="goal-numbers">
+        <div class="goal-current" style="color:var(--blue)" id="eqCurrent">₹50,171</div>
+        <div class="goal-target-wrap">
+          <div class="goal-target" id="eq-target-display" onclick="startEditGoal('equity')">
+            / ₹<span id="eq-goal-val">1,00,000</span> <span class="edit-icon">✎</span>
+          </div>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="eqBar" style="background:var(--blue); width:50%"></div></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+        <div class="goal-pct" id="eqPct" style="margin-top:0;">50.2% complete</div>
+        <div style="font-size:10px; color:var(--text3); font-family:var(--mono);" id="sumBoxEqMeta">SIP: ₹0 · Lump: ₹0 · Manual: ₹0</div>
+      </div>
+    </div>
+    <!-- Gold -->
+    <div class="goal-card">
+      <div class="goal-label">Total Gold Saved</div>
+      <div class="goal-numbers">
+        <div class="goal-current" style="color:var(--gold)" id="goldCurrent">₹0</div>
+        <div class="goal-target-wrap">
+          <div class="goal-target" id="gold-target-display" onclick="startEditGoal('gold')">
+            / ₹<span id="gold-goal-val">20,000</span> <span class="edit-icon">✎</span>
+          </div>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="goldBar" style="background:var(--gold); width:0%"></div></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+        <div class="goal-pct" id="goldPct" style="margin-top:0;">0% complete</div>
+        <div style="font-size:10px; color:var(--text3); font-family:var(--mono);" id="sumBoxGoldMeta">SIP: ₹0 · Manual: ₹0</div>
+      </div>
+    </div>
+    <!-- Liquid -->
+    <div class="goal-card">
+      <div class="goal-label">Liquid Fund Saved</div>
+      <div class="goal-numbers">
+        <div class="goal-current" style="color:var(--teal)" id="liqCurrent">₹0</div>
+        <div class="goal-target-wrap">
+          <div class="goal-target" id="liq-target-display" onclick="startEditGoal('liquid')">
+            / ₹<span id="liq-goal-val">14,000</span> <span class="edit-icon">✎</span>
+          </div>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="liqBar" style="background:var(--teal); width:0%"></div></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+        <div class="goal-pct" id="liqPct" style="margin-top:0;">0% complete</div>
+        <div style="font-size:10px; color:var(--text3); font-family:var(--mono);" id="sumBoxLiqMeta">SIP: ₹0 · Lump: ₹0 · Manual: ₹0</div>
+      </div>
+    </div>
+    <!-- Bank -->
+    <div class="goal-card">
+      <div class="goal-label">Bank Savings</div>
+      <div class="goal-numbers">
+        <div class="goal-current" style="color:var(--purple)" id="bankCurrent">₹0</div>
+        <div class="goal-target-wrap">
+          <div class="goal-target" id="bank-target-display" onclick="startEditGoal('bank')">
+            / ₹<span id="bank-goal-val">7,000</span> <span class="edit-icon">✎</span>
+          </div>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="bankBar" style="background:var(--purple); width:0%"></div></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+        <div class="goal-pct" id="bankPct" style="margin-top:0;">0% complete</div>
+        <div style="font-size:10px; color:var(--text3); font-family:var(--mono);" id="sumBoxBankMeta">SIP: ₹0 · Lump: ₹0 · Manual: ₹0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase-label" id="phase1-label">── PHASE 1 · JULY–DECEMBER 2026 · EXPENSES ₹5,000 ──</div>
+  <div class="tracker-wrap" style="margin-bottom:24px;">
+  <table class="tracker">
+    <thead>
+      <tr>
+        <th style="text-align:left; color:var(--text); width:130px;">Month</th>
+        <th style="color:var(--blue)">Parag Parikh<br><span style="font-size:9px; color:var(--text3)">FLEXI CAP</span></th>
+        <th style="color:var(--blue)">Midcap<br><span style="font-size:9px; color:var(--text3)">INDEX</span></th>
+        <th style="color:var(--blue)">Small Cap<br><span style="font-size:9px; color:var(--text3)">INDEX</span></th>
+        <th style="color:var(--gold)">Gold &amp;<br>Silver</th>
+        <th style="color:var(--teal)">Liquid<br>Fund</th>
+        <th style="color:var(--purple)">Bank<br>Balance</th>
+        <th style="color:var(--text2)">Status</th>
+      </tr>
+    </thead>
+    <tbody id="phase1-body"></tbody>
+    <tfoot>
+      <tr id="phase1-footer">
+        <td style="text-align:left; color:var(--text2)">Phase 1 Total</td>
+        <td style="color:var(--blue)">₹10,500</td>
+        <td style="color:var(--blue)">₹6,000</td>
+        <td style="color:var(--blue)">₹4,500</td>
+        <td style="color:var(--gold)">₹12,000</td>
+        <td style="color:var(--teal)">₹6,000</td>
+        <td style="color:var(--purple)">₹3,000</td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase-label" id="phase2-label">── PHASE 2 · JANUARY–APRIL 2027 · EXPENSES ₹5,000 ──</div>
+  <div class="tracker-wrap">
+  <table class="tracker">
+    <thead>
+      <tr>
+        <th style="text-align:left; color:var(--text); width:130px;">Month</th>
+        <th style="color:var(--blue)">Parag Parikh<br><span style="font-size:9px; color:var(--text3)">FLEXI CAP</span></th>
+        <th style="color:var(--blue)">Midcap<br><span style="font-size:9px; color:var(--text3)">INDEX</span></th>
+        <th style="color:var(--blue)">Small Cap<br><span style="font-size:9px; color:var(--text3)">INDEX</span></th>
+        <th style="color:var(--gold)">Gold &amp;<br>Silver</th>
+        <th style="color:var(--teal)">Liquid<br>Fund</th>
+        <th style="color:var(--purple)">Bank<br>Balance</th>
+        <th style="color:var(--text2)">Status</th>
+      </tr>
+    </thead>
+    <tbody id="phase2-body"></tbody>
+    <tfoot>
+      <tr id="phase2-footer">
+        <td style="text-align:left; color:var(--text2)">Phase 2 Total</td>
+        <td style="color:var(--blue)">₹8,000</td>
+        <td style="color:var(--blue)">₹6,000</td>
+        <td style="color:var(--blue)">₹2,000</td>
+        <td style="color:var(--gold)">₹8,000</td>
+        <td style="color:var(--teal)">₹6,000</td>
+        <td style="color:var(--purple)">₹2,000</td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+  </div>
+
+  <!-- EXTENSION SECTION -->
+  <div id="ext-section" style="display:none; margin-top:24px;">
+    <div class="phase-label" style="color:var(--red);">── EXTENSION PHASE · GOAL RECOVERY ──</div>
+    <div class="tracker-wrap">
+    <table class="tracker">
+      <thead>
+        <tr>
+          <th style="text-align:left; color:var(--text); width:130px;">Month</th>
+          <th style="color:var(--blue)">Parag Parikh<br><span style="font-size:9px; color:var(--text3)">FLEXI CAP</span></th>
+          <th style="color:var(--blue)">Midcap<br><span style="font-size:9px; color:var(--text3)">INDEX</span></th>
+          <th style="color:var(--blue)">Small Cap<br><span style="font-size:9px; color:var(--text3)">INDEX</span></th>
+          <th style="color:var(--gold)">Gold &amp;<br>Silver</th>
+          <th style="color:var(--teal)">Liquid<br>Fund</th>
+          <th style="color:var(--purple)">Bank<br>Balance</th>
+          <th style="color:var(--text2)">Status</th>
+        </tr>
+      </thead>
+      <tbody id="ext-body"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- DYNAMIC SUMMATION BAR — Phase 1 + Phase 2 + Extension totals by category -->
+  <div id="dynamic-sum-bar" style="margin-top:24px; border:1px solid var(--border); border-radius:14px; overflow:hidden;">
+    <div style="padding:10px 18px 8px; background:rgba(255,255,255,0.02); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+      <span style="font-size:10px; font-family:var(--mono); letter-spacing:2px; text-transform:uppercase; color:var(--text3);">📊 Grand Total — All Phases (Planned vs Achieved)</span>
+      <span style="font-size:10px; font-family:var(--mono); color:var(--text3);" id="sumbar-phases-note">Phase 1 + Phase 2 + Extension</span>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:0;" id="sumBarGrid">
+      <!-- Equity -->
+      <div style="padding:14px 18px; border-right:1px solid var(--border);">
+        <div style="font-size:9px; font-family:var(--mono); text-transform:uppercase; letter-spacing:2px; color:var(--text3); margin-bottom:6px;">Equity (SIP)</div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;">
+          <span style="font-size:18px; font-weight:700; font-family:var(--mono); color:var(--blue);" id="sb-eq-achieved">₹0</span>
+          <span style="font-size:11px; color:var(--text3); font-family:var(--mono);">/ <span id="sb-eq-planned">₹0</span></span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="sb-eq-bar" style="background:var(--blue); width:0%"></div></div>
+        <div style="margin-top:5px; display:flex; justify-content:space-between;">
+          <span style="font-size:10px; font-family:var(--mono); color:var(--text3);" id="sb-eq-pct">0%</span>
+          <div style="font-size:9px; font-family:var(--mono); color:var(--text3); text-align:right; line-height:1.5;" id="sb-eq-breakdown"></div>
+        </div>
+      </div>
+      <!-- Gold -->
+      <div style="padding:14px 18px; border-right:1px solid var(--border);">
+        <div style="font-size:9px; font-family:var(--mono); text-transform:uppercase; letter-spacing:2px; color:var(--text3); margin-bottom:6px;">Gold &amp; Silver</div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;">
+          <span style="font-size:18px; font-weight:700; font-family:var(--mono); color:var(--gold);" id="sb-gold-achieved">₹0</span>
+          <span style="font-size:11px; color:var(--text3); font-family:var(--mono);">/ <span id="sb-gold-planned">₹0</span></span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="sb-gold-bar" style="background:var(--gold); width:0%"></div></div>
+        <div style="margin-top:5px; display:flex; justify-content:space-between;">
+          <span style="font-size:10px; font-family:var(--mono); color:var(--text3);" id="sb-gold-pct">0%</span>
+          <div style="font-size:9px; font-family:var(--mono); color:var(--text3); text-align:right; line-height:1.5;" id="sb-gold-breakdown"></div>
+        </div>
+      </div>
+      <!-- Liquid -->
+      <div style="padding:14px 18px; border-right:1px solid var(--border);">
+        <div style="font-size:9px; font-family:var(--mono); text-transform:uppercase; letter-spacing:2px; color:var(--text3); margin-bottom:6px;">Liquid Fund</div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;">
+          <span style="font-size:18px; font-weight:700; font-family:var(--mono); color:var(--teal);" id="sb-liq-achieved">₹0</span>
+          <span style="font-size:11px; color:var(--text3); font-family:var(--mono);">/ <span id="sb-liq-planned">₹0</span></span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="sb-liq-bar" style="background:var(--teal); width:0%"></div></div>
+        <div style="margin-top:5px; display:flex; justify-content:space-between;">
+          <span style="font-size:10px; font-family:var(--mono); color:var(--text3);" id="sb-liq-pct">0%</span>
+          <div style="font-size:9px; font-family:var(--mono); color:var(--text3); text-align:right; line-height:1.5;" id="sb-liq-breakdown"></div>
+        </div>
+      </div>
+      <!-- Bank -->
+      <div style="padding:14px 18px;">
+        <div style="font-size:9px; font-family:var(--mono); text-transform:uppercase; letter-spacing:2px; color:var(--text3); margin-bottom:6px;">Bank Balance</div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;">
+          <span style="font-size:18px; font-weight:700; font-family:var(--mono); color:var(--purple);" id="sb-bank-achieved">₹0</span>
+          <span style="font-size:11px; color:var(--text3); font-family:var(--mono);">/ <span id="sb-bank-planned">₹0</span></span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="sb-bank-bar" style="background:var(--purple); width:0%"></div></div>
+        <div style="margin-top:5px; display:flex; justify-content:space-between;">
+          <span style="font-size:10px; font-family:var(--mono); color:var(--text3);" id="sb-bank-pct">0%</span>
+          <div style="font-size:9px; font-family:var(--mono); color:var(--text3); text-align:right; line-height:1.5;" id="sb-bank-breakdown"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MANUAL INVESTMENTS ══ -->
+  <div class="manual-section">
+    <div class="manual-section-header">
+      <span class="manual-section-title">➕ Additional Investments &amp; Stocks</span>
+      <div class="manual-total-row" id="manualTotalsRow"></div>
+    </div>
+    <div id="manualListBody">
+      <div class="manual-empty" id="manualEmpty">
+        <span>📭</span>
+        No manual investments yet. Hit <strong>+</strong> to add stocks, extra lump sums, or any investment not in the SIP plan.
+      </div>
+    </div>
+  </div>
+
+</div><!-- /tab-tracker -->
+
+
+
+
+</main>
+
+<!-- ══════════ FAB ══════════ -->
+<button class="fab" id="fabBtn" onclick="openAddModal()" title="ADD" style="font-size: 14px; font-weight: 600; width: auto; padding: 0 18px; border-radius: 28px; gap: 4px;">+ ADD</button>
+
+<!-- ══════════ ADD TRANSACTION MODAL ══════════ -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal-box">
+    <div class="modal-title" style="margin-bottom:12px;">Transaction</div>
+    <div class="tx-toggle">
+      <button class="tx-toggle-btn active add" id="txBtnAdd" onclick="setTxType('add')">Add</button>
+      <button class="tx-toggle-btn sub" id="txBtnSub" onclick="setTxType('sub')">Subtract</button>
+    </div>
+
+    <div class="modal-field">
+      <label class="modal-label" for="inv-account-id">Select Account</label>
+      <select class="modal-select" id="inv-account-id" onchange="onAccountSelectChange()">
+        <!-- populated dynamically -->
+      </select>
+    </div>
+
+    <!-- For USD Accounts -->
+    <div class="modal-field" id="fx-rate-field" style="display:none; flex-direction:row; gap:10px;">
+      <div style="flex:1;">
+        <label class="modal-label" for="inv-amount-usd">Amount ($)</label>
+        <input class="modal-input" type="number" id="inv-amount-usd" placeholder="e.g. 50.00" step="0.01" min="0" oninput="updateInrFromUsd()">
+      </div>
+      <div style="flex:1;">
+        <label class="modal-label" for="inv-fx-rate">1 USD = ? INR</label>
+        <input class="modal-input" type="number" id="inv-fx-rate" step="0.01" min="0" oninput="updateInrFromUsd()">
+      </div>
+    </div>
+
+    <div class="modal-field">
+      <label class="modal-label" for="inv-amount" id="inv-amount-label">Amount (₹)</label>
+      <input class="modal-input" type="number" id="inv-amount" placeholder="e.g. 5000.50" step="0.01" min="0">
+    </div>
+
+    <div class="modal-field">
+      <label class="modal-label" for="inv-label">Label / Notes <span style="color:var(--text3); font-weight:400">(optional)</span></label>
+      <input class="modal-input" type="text" id="inv-label" placeholder="e.g. INFY stock via Zerodha · bonus SIP">
+    </div>
+
+    <div class="modal-field">
+      <label class="modal-label" for="inv-date">Date</label>
+      <input class="modal-input" type="date" id="inv-date">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-primary" id="addModalSubmitBtn" onclick="submitInvestment()">Add</button>
+      <button class="btn-cancel" onclick="closeAddModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ADD ACCOUNT MODAL ══════════ -->
+<div class="modal-overlay" id="addAccountModal">
+  <div class="modal-box" style="max-width:380px;">
+    <div class="modal-title">Add Account</div>
+    
+    <div class="modal-field">
+      <label class="modal-label" for="acc-name">Account Name</label>
+      <input class="modal-input" type="text" id="acc-name" placeholder="e.g. ICICI Bank, Paytm Wallet">
+    </div>
+
+    <div class="modal-field">
+      <label class="modal-label" for="acc-initial">Initial Balance (₹)</label>
+      <input class="modal-input" type="number" id="acc-initial" placeholder="0.00" min="0" step="0.01">
+    </div>
+
+    <div class="modal-field">
+      <label class="modal-label" for="acc-category">Goal Category</label>
+      <select class="modal-select" id="acc-category">
+        <option value="cash">🏦 Bank Balance (Axis, HDFC, etc.)</option>
+        <option value="bank">🏦 Bank Savings (Linked Goal)</option>
+        <option value="equity">📈 Equity (Stocks / Mutual Funds)</option>
+        <option value="gold">🥇 Gold &amp; Silver</option>
+        <option value="liquid_cash">💧 Liquid Fund (Unlinked Account)</option>
+        <option value="liquid">💧 Liquid Fund Savings (Linked Goal)</option>
+      </select>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="submitAccount()">Create Account</button>
+      <button class="btn-cancel" onclick="closeAddAccountModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ EDIT ACCOUNT MODAL ══════════ -->
+<div class="modal-overlay" id="editAccountModal">
+  <div class="modal-box" style="max-width:380px;">
+    <div class="modal-title" style="display:flex; justify-content:space-between; align-items:center;">
+      Edit Account
+      <button class="manual-del-btn" style="font-size:16px;" onclick="deleteAccount()" title="Delete Account">✕</button>
+    </div>
+    
+    <input type="hidden" id="edit-acc-id">
+
+    <div class="modal-field">
+      <label class="modal-label" for="edit-acc-name">Account Name</label>
+      <input class="modal-input" type="text" id="edit-acc-name">
+    </div>
+
+    <div class="modal-field">
+      <label class="modal-label" for="edit-acc-initial">Base Balance (₹)</label>
+      <input class="modal-input" type="number" id="edit-acc-initial" step="0.01">
+      <div style="font-size:11px; color:var(--text3); margin-top:6px; font-family:var(--mono);">
+        Adjust the base balance directly without adding a transaction to the history.
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveAccountEdit()">Save</button>
+      <button class="btn-cancel" onclick="closeEditAccountModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ DELETE CONFIRM MODAL ══════════ -->
+<div class="modal-overlay" id="deleteConfirmModal" style="z-index: 10000;">
+  <div class="modal-box" style="max-width:320px; text-align:center;">
+    <div class="modal-title" style="color:var(--red); margin-bottom:12px;">Delete Account?</div>
+    <p style="font-size:13px; color:var(--text2); margin-bottom:20px; line-height:1.6;">Are you sure you want to delete this account? Transactions will NOT be deleted automatically.</p>
+    <div class="modal-actions" style="justify-content:center;">
+      <button class="btn-cancel" onclick="closeDeleteConfirmModal()">Cancel</button>
+      <button class="btn-primary" style="background:var(--red);" onclick="confirmDeleteAccount()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//   STATIC DATA
+// ═══════════════════════════════════════════════
+const EQUITY_BASE = 0;
+const DEFAULT_INCOME = 10000;
+const round10 = (val) => Math.round(val * 100) / 100; // preserve 2 decimal places (used for investable/bonus base calculations)
+// Round UP to nearest 50 — ensures SIP targets are always met, no decimal places
+const roundSIP = (val) => val <= 0 ? 0 : Math.ceil(val / 50) * 50;
+
+const DEFAULT_GOALS = { equity: 100000, gold: 20000, liquid: 14000, bank: 7000 };
+
+// Base allocation RATIOS (sum = 1.0 investable)
+// Phase 1: expenses ~₹3000, investable ~₹7000 out of ₹10000
+// Phase 2: expenses ~₹2000, investable ~₹8000 out of ₹10000
+// Per-fund ratio of the *investable* amount:
+const PHASE1_RATIOS = { pp: 0.25, mid: 0.1429, nifty: 0.1071, gold: 0.2857, liq: 0.1429, bank: 0.0714 };
+const PHASE2_RATIOS = { pp: 0.25, mid: 0.1875, nifty: 0.0625, gold: 0.25,   liq: 0.1875, bank: 0.0625 };
+
+// Default investable fraction of income per phase (expenses ratio)
+const PHASE1_INVEST_FRAC = 0.50; // 5000/10000
+const PHASE2_INVEST_FRAC = 0.80; // 8000/10000
+
+// Master month list: Jun 2026 – Sep 2027 (updated plan)
+const BASE_MONTHS = [
+  { id:'jul26', label:'July 2026',      phase:1, yr:2026, mo:7  },
+  { id:'aug26', label:'August 2026',    phase:1, yr:2026, mo:8  },
+  { id:'sep26', label:'September 2026', phase:1, yr:2026, mo:9  },
+  { id:'oct26', label:'October 2026',   phase:1, yr:2026, mo:10 },
+  { id:'nov26', label:'November 2026',  phase:1, yr:2026, mo:11 },
+  { id:'dec26', label:'December 2026',  phase:1, yr:2026, mo:12 },
+  { id:'jan27', label:'January 2027',   phase:2, yr:2027, mo:1  },
+  { id:'feb27', label:'February 2027',  phase:2, yr:2027, mo:2  },
+  { id:'mar27', label:'March 2027',     phase:2, yr:2027, mo:3  },
+  { id:'apr27', label:'April 2027 🎯',  phase:2, yr:2027, mo:4  },
+];
+
+// Extension months generated dynamically if goals not met
+function makeExtMonths(count) {
+  const ext = [];
+  // start after apr27 (May 2027)
+  let yr = 2027, mo = 5;
+  for (let i = 0; i < count; i++) {
+    const moNames = ['','January','February','March','April','May','June','July','August','September','October','November','December'];
+    const id = `ext${yr}m${mo}`;
+    ext.push({ id, label: `${moNames[mo]} ${yr}`, phase:2, yr, mo, ext:true });
+    mo++;
+    if (mo > 12) { mo = 1; yr++; }
+  }
+  return ext;
+}
+
+// Lump sum items
+const LUMP_DEF = {
+  'ls-pp':     { label: 'Parag Parikh Flexi Cap', type: 'equity' },
+  'ls-midcap': { label: 'Midcap Index Fund',       type: 'equity' },
+  'ls-nifty':  { label: 'Small Cap Index Fund',     type: 'equity' },
+  'ls-liquid': { label: 'Liquid Fund (head start)', type: 'liquid' },
+  'ls-bank':   { label: 'Bank Balance',             type: 'bank'   },
+};
+
+const TYPE_COLORS = {
+  equity: 'var(--blue)',
+  gold:   'var(--gold)',
+  liquid: 'var(--teal)',
+  bank:   'var(--purple)',
+  cash:   'var(--purple)', // Keep same visual purple color for bank balances
+  liquid_cash: 'var(--teal)',
+};
+const TYPE_LABELS = { equity: 'Equity', gold: 'Gold/Silver', liquid: 'Liquid Fund', bank: 'Bank Savings', cash: 'Bank Balance', liquid_cash: 'Liquid Fund' };
+
+// ═══════════════════════════════════════════════
+//   APP STATE
+// ═══════════════════════════════════════════════
+const DEFAULT_ACCOUNTS = [
+  { id: 'axis', name: 'Axis Bank 1544', category: 'cash', initialBalance: 0 },
+  { id: 'hdfc', name: 'HDFC Bank 1777', category: 'cash', initialBalance: 0 },
+  { id: 'indian', name: 'Indian Bank 3495', category: 'bank', initialBalance: 0 },
+  { id: 'wallet', name: 'Demat Wallet', category: 'cash', initialBalance: 0 },
+  { id: 'mutual_funds', name: 'Mutual Funds', category: 'equity', initialBalance: 50171 },
+  { id: 'stocks', name: 'Stocks', category: 'equity', initialBalance: 0 },
+  { id: 'gold', name: 'Gold & Silver', category: 'gold', initialBalance: 0 },
+  { id: 'liquid', name: 'Liquid Fund', category: 'liquid', initialBalance: 0 },
+  { id: 'us_demat', name: 'US Stocks (Demat)', category: 'equity', currency: 'USD', initialBalance: 0 },
+];
+let STATE   = {};   // SIP checkbox states + month income overrides + lump amounts
+let MANUAL  = [];   // manual investments [{id, type, amount, label, date}]
+let GOALS   = { ...DEFAULT_GOALS };
+let ACCOUNTS = [];
+let USD_TO_INR = 84.50; // editable USD→INR exchange rate
+// MONTH_DATA[id] = { income: number|null, investable: number|null, bonus: number|null, bonusInvest: number|null }
+let MONTH_DATA = {};
+
+// ═══════════════════════════════════════════════
+//   LOCAL STORAGE
+// ═══════════════════════════════════════════════
+const LS_KEY = 'fintracker_v4';
+
+function loadLocal() {
+  try {
+    const d = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+    STATE      = d.state      || {};
+    MONTH_DATA = d.monthData  || {};
+    GOALS = { ...DEFAULT_GOALS, ...(d.goals || {}) };
+    USD_TO_INR = d.usdToInr || 84.50;
+    ACCOUNTS = d.accounts ? JSON.parse(JSON.stringify(d.accounts)) : JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+    
+    // Migration: Filter out deleted bank_savings, update names and categories correctly
+    ACCOUNTS = ACCOUNTS.filter(acc => acc.id !== 'bank_savings');
+    ACCOUNTS.forEach(acc => {
+      if (acc.id === 'axis' && (acc.name === 'Axis Bank' || acc.initialBalance === 1544)) {
+        acc.name = 'Axis Bank 1544';
+        acc.initialBalance = 0;
+      }
+      if (acc.id === 'hdfc' && (acc.name === 'HDFC Bank' || acc.initialBalance === 1777)) {
+        acc.name = 'HDFC Bank 1777';
+        acc.initialBalance = 0;
+      }
+      if (acc.id === 'indian' && (acc.name === 'Indian Bank' || acc.initialBalance === 3495)) {
+        acc.name = 'Indian Bank 3495';
+        acc.initialBalance = 0;
+      }
+      if (acc.id === 'wallet') {
+        acc.name = 'Demat Wallet';
+      }
+      if (acc.id === 'axis' || acc.id === 'hdfc' || acc.id === 'wallet') {
+        acc.category = 'cash'; // unlinked cash category
+      }
+      if (acc.id === 'indian') {
+        acc.category = 'bank'; // linked to bank savings goal
+      }
+      // liquid stays as 'liquid' — linked to Liquid Fund Saved goal & tracker
+      if (acc.id === 'mutual_funds' && (acc.initialBalance === 0 || acc.initialBalance == null)) {
+        acc.initialBalance = 50171;
+      }
+    });
+
+    // Migration: inject us_demat if it doesn't exist yet
+    let usDemat = ACCOUNTS.find(a => a.id === 'us_demat');
+    if (!usDemat) {
+      ACCOUNTS.push({ id: 'us_demat', name: 'US Stocks (Demat)', category: 'equity', currency: 'USD', initialBalance: 0 });
+    } else {
+      // Force remove dollars in US demat as requested
+      usDemat.initialBalance = 0;
+    }
+    
+    // Also remove 2000 or 2500 from Indian Bank if it was added as base balance
+    let indianBank = ACCOUNTS.find(a => a.id === 'indian');
+    if (indianBank && (indianBank.initialBalance === 2000 || indianBank.initialBalance === 2500)) {
+      indianBank.initialBalance = 0;
+    }
+
+    const rawManual = d.manual || [];
+    MANUAL = Array.isArray(rawManual) ? rawManual : Object.values(rawManual);
+    MANUAL.forEach(inv => {
+      if (!inv.id) {
+        inv.id = Date.now().toString(36) + Math.random().toString(36).substr(2, 4);
+      }
+      if (inv.accountId === 'bank_savings') {
+        inv.accountId = 'indian';
+      }
+      if (!inv.accountId) {
+        if (inv.type === 'equity') inv.accountId = 'stocks';
+        else if (inv.type === 'gold') inv.accountId = 'gold';
+        else if (inv.type === 'liquid') inv.accountId = 'liquid';
+        else if (inv.type === 'bank') inv.accountId = 'indian';
+      }
+      // Re-sync transaction type with the assigned account category
+      const acc = ACCOUNTS.find(a => a.id === inv.accountId);
+      if (acc) {
+        inv.type = acc.category;
+      }
+    });
+  } catch(e) {
+    STATE = {}; MANUAL = []; GOALS = { ...DEFAULT_GOALS }; MONTH_DATA = {};
+    ACCOUNTS = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+  }
+}
+
+function saveLocal() {
+  localStorage.setItem(LS_KEY, JSON.stringify({ state: STATE, manual: MANUAL, goals: GOALS, monthData: MONTH_DATA, accounts: ACCOUNTS, usdToInr: USD_TO_INR }));
+}
+
+function showSaveOk() {
+  const el = document.getElementById('saveOk');
+  if (!el) return;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1500);
+}
+
+function persistAll() {
+  try {
+    saveLocal();
+  } catch (err) {
+    console.error('Error saving locally:', err);
+  }
+  try {
+    showSaveOk();
+  } catch (err) {
+    console.error('Error showing save status:', err);
+  }
+}
+
+// ═══════════════════════════════════════════════
+//   HELPERS — MONTH ALLOCATION CALCULATION
+// ═══════════════════════════════════════════════
+let ALLOC_CACHE = {};
+let ACTIVE_MONTHS = [];
+let OPTIMAL_INVESTABLE = 5000;
+
+function isInvInExactMonth(inv, m) {
+  if (!inv.date) {
+    return m.id === 'jul26';
+  }
+  const d = new Date(inv.date);
+  const yr = d.getFullYear();
+  const mo = d.getMonth() + 1;
+  return yr === m.yr && mo === m.mo;
+}
+
+function simulateTimeline(defaultInvestable, allowExtensions) {
+  const months = [];
+  const allocations = {};
+  
+  BASE_MONTHS.forEach(m => {
+    months.push({ ...m });
+  });
+  
+  let initialEq = 0, initialGold = 0, initialLiq = 0, initialBank = 0;
+  ACCOUNTS.forEach(acc => {
+    if (acc.category === 'equity') initialEq += acc.initialBalance || 0;
+    if (acc.category === 'gold')   initialGold += acc.initialBalance || 0;
+    if (acc.category === 'liquid') initialLiq += acc.initialBalance || 0;
+    if (acc.category === 'bank')   initialBank += acc.initialBalance || 0;
+  });
+
+  let projEq = EQUITY_BASE + initialEq;
+  let projGold = initialGold;
+  let projLiq = initialLiq;
+  let projBank = initialBank - 500; // Baseline 500 is cash, not savings
+  
+  const getLumpProj = (id) => {
+    const entered = MONTH_DATA['lump_amt_' + id];
+    if (entered != null && entered !== '') {
+      return parseFloat(entered) || 0;
+    }
+    if (id === 'ls-pp') return 5000;
+    if (id === 'ls-midcap') return 3500;
+    if (id === 'ls-nifty') return 3700;
+    if (id === 'ls-liquid') return 2000;
+    return 0;
+  };
+  
+  projEq += getLumpProj('ls-pp') + getLumpProj('ls-midcap') + getLumpProj('ls-nifty');
+  // NOTE: ls-liquid lumpsum is intentionally excluded from projLiq so that adding a
+  // lump sum to Liquid Fund does NOT reduce the monthly SIP allocations toward the
+  // liquid goal. The lumpsum is a bonus on top of the plan, counted in calcTotals()
+  // and updateProgress() for the actual balance display, but the SIP plan itself
+  // should remain unaffected.
+  projBank += getLumpProj('ls-bank');
+  
+  let actualEq = EQUITY_BASE + initialEq;
+  let actualGold = initialGold;
+  let actualLiq = initialLiq;
+  let actualBank = initialBank - 500; // Baseline 500 is cash, not savings
+  
+  Object.keys(LUMP_DEF).forEach(id => {
+    const entered = MONTH_DATA['lump_amt_' + id];
+    if (entered != null && entered !== '') {
+      const val = parseFloat(entered) || 0;
+      const type = LUMP_DEF[id].type;
+      if (type === 'equity') actualEq += val;
+      if (type === 'liquid') actualLiq += val;
+      if (type === 'bank')   actualBank += val;
+    }
+  });
+
+  const getManualSumInMonth = (monthObj, category) => {
+    let sum = 0;
+    MANUAL.forEach(inv => {
+      if (inv.type === category && isInvInExactMonth(inv, monthObj)) {
+        sum += inv.amount;
+      }
+    });
+    return sum;
+  };
+  
+  let i = 0;
+  while (i < months.length) {
+    const m = months[i];
+    
+    // Check if goals were completed early BEFORE this month.
+    const eqCompleted = (projEq >= GOALS.equity);
+    const goldCompleted = (projGold >= GOALS.gold);
+    const liqCompleted = (projLiq >= GOALS.liquid);
+    const bankCompleted = (projBank >= GOALS.bank);
+    
+    const md = MONTH_DATA[m.id] || {};
+    const income = (md.income != null) ? md.income : DEFAULT_INCOME;
+    const defaultValForMonth = m.phase === 1 ? defaultInvestable : round10(income * PHASE2_INVEST_FRAC);
+    const investable = (md.investable != null) ? md.investable : defaultValForMonth;
+    const bonus = md.bonus || 0;
+    const bonusInvest = (bonus > 0 && md.bonusInvest != null) ? md.bonusInvest : round10(bonus * (m.phase === 1 ? PHASE1_INVEST_FRAC : PHASE2_INVEST_FRAC));
+    
+    const totalInvest = investable + bonusInvest;
+    const baseRatios = m.phase === 1 ? PHASE1_RATIOS : PHASE2_RATIOS;
+    
+    let activeRatios = { ...baseRatios };
+    
+    if (eqCompleted) {
+      activeRatios.pp = 0;
+      activeRatios.mid = 0;
+      activeRatios.nifty = 0;
+    }
+    if (goldCompleted)   activeRatios.gold = 0;
+    if (liqCompleted)    activeRatios.liq = 0;
+    if (bankCompleted)   activeRatios.bank = 0;
+    
+    const ratioSum = activeRatios.pp + activeRatios.mid + activeRatios.nifty + activeRatios.gold + activeRatios.liq + activeRatios.bank;
+    if (ratioSum > 0) {
+      activeRatios.pp /= ratioSum;
+      activeRatios.mid /= ratioSum;
+      activeRatios.nifty /= ratioSum;
+      activeRatios.gold /= ratioSum;
+      activeRatios.liq /= ratioSum;
+      activeRatios.bank /= ratioSum;
+    } else {
+      activeRatios = { pp:0, mid:0, nifty:0, gold:0, liq:0, bank:0 };
+    }
+    
+    let pp = roundSIP(totalInvest * activeRatios.pp);
+    let mid = roundSIP(totalInvest * activeRatios.mid);
+    let nifty = roundSIP(totalInvest * activeRatios.nifty);
+    let gold = roundSIP(totalInvest * activeRatios.gold);
+    let liq = roundSIP(totalInvest * activeRatios.liq);
+    let bank = roundSIP(totalInvest * activeRatios.bank);
+    
+    const hasOverride = (md.pp_target != null || md.mid_target != null || md.nifty_target != null || md.gold_target != null || md.liq_target != null || md.bank_target != null);
+
+    if ((m.id === 'apr27' || m.ext) && md.investable == null && !hasOverride) {
+      const eqShortfall = Math.max(0, GOALS.equity - projEq);
+      const goldShortfall = Math.max(0, GOALS.gold - projGold);
+      const liqShortfall = Math.max(0, GOALS.liquid - projLiq);
+      const bankShortfall = Math.max(0, GOALS.bank - projBank);
+      
+      const eqRatioSum = baseRatios.pp + baseRatios.mid + baseRatios.nifty || 1;
+      const needed = {
+        pp: eqShortfall * (baseRatios.pp / eqRatioSum),
+        mid: eqShortfall * (baseRatios.mid / eqRatioSum),
+        nifty: eqShortfall * (baseRatios.nifty / eqRatioSum),
+        gold: goldShortfall,
+        liq: liqShortfall,
+        bank: bankShortfall
+      };
+      
+      const totalNeeded = needed.pp + needed.mid + needed.nifty + needed.gold + needed.liq + needed.bank;
+      
+      if (totalNeeded <= totalInvest || m.ext) {
+        // If we are close to finishing, or in the goal recovery extension phase,
+        // we strictly cap allocations to their proportional shortfalls to prevent over-funding.
+        const fundingPool = Math.min(totalInvest, totalNeeded);
+        const fractionToFund = totalNeeded > 0 ? (fundingPool / totalNeeded) : 0;
+        
+        pp = roundSIP(needed.pp * fractionToFund);
+        mid = roundSIP(needed.mid * fractionToFund);
+        nifty = roundSIP(needed.nifty * fractionToFund);
+        gold = roundSIP(needed.gold * fractionToFund);
+        liq = roundSIP(needed.liq * fractionToFund);
+        bank = roundSIP(needed.bank * fractionToFund);
+      }
+    }
+
+    if (md.pp_target != null) pp = md.pp_target;
+    if (md.mid_target != null) mid = md.mid_target;
+    if (md.nifty_target != null) nifty = md.nifty_target;
+    if (md.gold_target != null) gold = md.gold_target;
+    if (md.liq_target != null) liq = md.liq_target;
+    if (md.bank_target != null) bank = md.bank_target;
+    
+    const monthTotalInvest = (hasOverride || ((m.id === 'apr27' || m.ext) && md.investable == null)) ? (pp + mid + nifty + gold + liq + bank) : totalInvest;
+
+
+    
+    allocations[m.id] = {
+      income,
+      investable,
+      bonus,
+      bonusInvest,
+      totalInvest: monthTotalInvest,
+      pp,
+      mid,
+      nifty,
+      gold,
+      liq,
+      bank
+    };
+    
+    const manualEq = getManualSumInMonth(m, 'equity');
+    const manualGold = getManualSumInMonth(m, 'gold');
+    const manualLiq = getManualSumInMonth(m, 'liquid');
+    const manualBank = getManualSumInMonth(m, 'bank');
+    
+    projEq += pp + mid + nifty + manualEq;
+    projGold += gold + manualGold;
+    projLiq += liq + manualLiq;
+    projBank += bank + manualBank;
+    
+    if (STATE[m.id+'_pp']) actualEq += pp;
+    if (STATE[m.id+'_mid']) actualEq += mid;
+    if (STATE[m.id+'_nifty']) actualEq += nifty;
+    if (STATE[m.id+'_gold']) actualGold += gold;
+    if (STATE[m.id+'_liq']) actualLiq += liq;
+    if (STATE[m.id+'_bank']) actualBank += bank;
+    
+    actualEq += manualEq;
+    actualGold += manualGold;
+    actualLiq += manualLiq;
+    actualBank += manualBank;
+    
+    i++;
+    
+    const goalsMet = (projEq >= GOALS.equity) && 
+                     (projGold >= GOALS.gold) && 
+                     (projLiq >= GOALS.liquid) && 
+                     (projBank >= GOALS.bank);
+                     
+    if (i === months.length && allowExtensions && !goalsMet && months.length < 120) {
+      const lastM = months[months.length - 1];
+      let nextYr = lastM.yr;
+      let nextMo = lastM.mo + 1;
+      if (nextMo > 12) {
+        nextMo = 1;
+        nextYr++;
+      }
+      const moNames = ['','January','February','March','April','May','June','July','August','September','October','November','December'];
+      const nextId = `ext${nextYr}m${nextMo}`;
+      months.push({
+        id: nextId,
+        label: `${moNames[nextMo]} ${nextYr}`,
+        phase: 2,
+        yr: nextYr,
+        mo: nextMo,
+        ext: true
+      });
+    }
+  }
+  
+  const finalGoalsMet = (projEq >= GOALS.equity) && 
+                        (projGold >= GOALS.gold) && 
+                        (projLiq >= GOALS.liquid) && 
+                        (projBank >= GOALS.bank);
+                        
+  return {
+    goalsMet: finalGoalsMet,
+    months,
+    allocations
+  };
+}
+
+function runSimulation() {
+  let optimalInvestable = 5000;
+  let goalsMetByApril = false;
+  
+  for (let testInv = 5000; testInv <= 7000; testInv += 10) {
+    const result = simulateTimeline(testInv, false);
+    if (result.goalsMet) {
+      optimalInvestable = testInv;
+      goalsMetByApril = true;
+      break;
+    }
+  }
+  
+  if (!goalsMetByApril) {
+    optimalInvestable = 7000;
+  }
+  
+  OPTIMAL_INVESTABLE = optimalInvestable;
+  
+  const finalResult = simulateTimeline(optimalInvestable, true);
+  ALLOC_CACHE = finalResult.allocations;
+  ACTIVE_MONTHS = finalResult.months;
+}
+
+function getMonthAlloc(month) {
+  if (ALLOC_CACHE[month.id]) {
+    return ALLOC_CACHE[month.id];
+  }
+  const defaultInvestableForMonth = month.phase === 1 ? OPTIMAL_INVESTABLE : 8000;
+  return {
+    income: DEFAULT_INCOME,
+    investable: defaultInvestableForMonth,
+    bonus: 0,
+    bonusInvest: 0,
+    totalInvest: defaultInvestableForMonth,
+    pp: 0, mid: 0, nifty: 0, gold: 0, liq: 0, bank: 0
+  };
+}
+
+function getLumpAmount(id) {
+  const md = MONTH_DATA['lump_amt_' + id];
+  return (md != null && md !== '') ? parseFloat(md) || 0 : null;
+}
+
+// ═══════════════════════════════════════════════
+//   COMPUTE ACTIVE MONTHS (base + extensions)
+// ═══════════════════════════════════════════════
+function getActiveMonths() {
+  return ACTIVE_MONTHS;
+}
+
+// ═══════════════════════════════════════════════
+//   RENDER — SIP ROWS  (new: dynamic with income inputs)
+// ═══════════════════════════════════════════════
+function makeCb(monthId, field, amount, type) {
+  const key = `${monthId}_${field}`;
+  const checked = STATE[key] ? 'checked' : '';
+  const typeClass = type === 'gold' ? 'cb-gold' : type === 'liquid' ? 'cb-liquid' : type === 'bank' ? 'cb-bank' : type === 'equity' ? 'cb-equity' : '';
+  return `<td class="cb-cell">
+    <label class="cb-wrap ${typeClass}">
+      <input type="checkbox" id="${key}" ${checked} onchange="toggleCb('${key}')">
+      <div class="cb-box"></div>
+      <span class="cb-amount">₹${Number(amount).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
+    </label>
+  </td>`;
+}
+
+function renderIncomeRow(month, alloc) {
+  const md = MONTH_DATA[month.id] || {};
+  
+  // Calculate defaults for target placeholders
+  const incomeVal = (md.income != null) ? md.income : DEFAULT_INCOME;
+  const phase = month.phase;
+  const defaultFrac = phase === 1 ? PHASE1_INVEST_FRAC : PHASE2_INVEST_FRAC;
+  const defaultInvestableForMonth = phase === 1 ? OPTIMAL_INVESTABLE : round10(incomeVal * defaultFrac);
+  const investableVal = (md.investable != null) ? md.investable : defaultInvestableForMonth;
+  const bonusVal = md.bonus || 0;
+  const bonusInvestVal = (bonusVal > 0 && md.bonusInvest != null) ? md.bonusInvest : round10(bonusVal * defaultFrac);
+  const baseTotalInvest = investableVal + bonusInvestVal;
+  const ratios = phase === 1 ? PHASE1_RATIOS : PHASE2_RATIOS;
+
+  const defPP = roundSIP(baseTotalInvest * ratios.pp);
+  const defMid = roundSIP(baseTotalInvest * ratios.mid);
+  const defNifty = roundSIP(baseTotalInvest * ratios.nifty);
+  const defGold = roundSIP(baseTotalInvest * ratios.gold);
+  const defLiq = roundSIP(baseTotalInvest * ratios.liq);
+  const defBank = roundSIP(baseTotalInvest * ratios.bank);
+
+  const hasCustom = md.income != null || md.investable != null || (md.bonus && md.bonus > 0) || 
+                    md.pp_target != null || md.mid_target != null || md.nifty_target != null || 
+                    md.gold_target != null || md.liq_target != null || md.bank_target != null;
+
+  return `<tr class="income-row" id="income-row-${month.id}" style="display:${hasCustom ? 'table-row' : 'none'}">
+    <td colspan="8" style="padding:8px 14px;">
+      <div class="income-inputs-wrap">
+        <div class="income-field">
+          <span class="income-field-label">Income</span>
+          <div class="income-input-wrap">
+            <span class="income-prefix">₹</span>
+            <input type="number" class="income-inline-input" placeholder="${DEFAULT_INCOME}"
+              id="income-input-income-${month.id}"
+              value="${md.income != null ? md.income : ''}"
+              onchange="setMonthIncome('${month.id}', 'income', this.value)"
+              oninput="updateMonthIncomeLive('${month.id}', 'income', this.value)">
+          </div>
+        </div>
+        <div class="income-field">
+          <span class="income-field-label">Invest from income</span>
+          <div class="income-input-wrap">
+            <span class="income-prefix">₹</span>
+            <input type="number" class="income-inline-input" placeholder="${investableVal}"
+              id="income-input-investable-${month.id}"
+              value="${md.investable != null ? md.investable : ''}"
+              onchange="setMonthIncome('${month.id}', 'investable', this.value)"
+              oninput="updateMonthIncomeLive('${month.id}', 'investable', this.value)">
+          </div>
+        </div>
+        <div class="income-field" style="border-left:1px solid rgba(240,180,41,0.2); padding-left:12px; margin-left:4px;">
+          <span class="income-field-label" style="color:var(--gold)">Bonus this month</span>
+          <div class="income-input-wrap">
+            <span class="income-prefix" style="color:var(--gold)">₹</span>
+            <input type="number" class="income-inline-input" placeholder="0" style="border-color:rgba(240,180,41,0.3)"
+              id="income-input-bonus-${month.id}"
+              value="${md.bonus || ''}"
+              onchange="setMonthIncome('${month.id}', 'bonus', this.value)"
+              oninput="updateMonthIncomeLive('${month.id}', 'bonus', this.value)">
+          </div>
+        </div>
+        <div class="income-field" id="bonus-invest-field-${month.id}" style="${(md.bonus && md.bonus > 0) ? '' : 'display:none'}">
+          <span class="income-field-label" style="color:var(--gold)">Invest from bonus</span>
+          <div class="income-input-wrap">
+            <span class="income-prefix" style="color:var(--gold)">₹</span>
+            <input type="number" class="income-inline-input" placeholder="${bonusInvestVal}" style="border-color:rgba(240,180,41,0.3)"
+              id="income-input-bonusInvest-${month.id}"
+              value="${md.bonusInvest != null ? md.bonusInvest : ''}"
+              onchange="setMonthIncome('${month.id}', 'bonusInvest', this.value)"
+              oninput="updateMonthIncomeLive('${month.id}', 'bonusInvest', this.value)">
+          </div>
+        </div>
+        <div style="font-size:11px; color:var(--text3); font-family:var(--mono); margin-left:auto; align-self:center; white-space:nowrap;">
+          Total investable: <span id="total-invest-val-${month.id}" style="color:var(--green); font-weight:600;">₹${alloc.totalInvest.toLocaleString('en-IN')}</span>
+        </div>
+
+        <!-- TARGET OVERRIDES SECTION -->
+        <div style="margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; width: 100%;">
+          <div style="font-size: 10px; font-family: var(--mono); color: var(--gold); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">
+            🎯 Manual Target Overrides (Per Fund)
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+            <div class="income-field">
+              <span class="income-field-label" style="color:var(--blue)">PP Flexi</span>
+              <div class="income-input-wrap">
+                <span class="income-prefix" style="color:var(--blue)">₹</span>
+                <input type="number" class="income-inline-input" placeholder="${defPP}"
+                  id="target-input-pp-${month.id}"
+                  value="${md.pp_target != null ? md.pp_target : ''}"
+                  onchange="setMonthTarget('${month.id}', 'pp_target', this.value)"
+                  oninput="updateMonthTargetLive('${month.id}', 'pp', this.value)">
+              </div>
+            </div>
+            <div class="income-field">
+              <span class="income-field-label" style="color:var(--blue)">Midcap Index</span>
+              <div class="income-input-wrap">
+                <span class="income-prefix" style="color:var(--blue)">₹</span>
+                <input type="number" class="income-inline-input" placeholder="${defMid}"
+                  id="target-input-mid-${month.id}"
+                  value="${md.mid_target != null ? md.mid_target : ''}"
+                  onchange="setMonthTarget('${month.id}', 'mid_target', this.value)"
+                  oninput="updateMonthTargetLive('${month.id}', 'mid', this.value)">
+              </div>
+            </div>
+            <div class="income-field">
+              <span class="income-field-label" style="color:var(--blue)">Small Cap</span>
+              <div class="income-input-wrap">
+                <span class="income-prefix" style="color:var(--blue)">₹</span>
+                <input type="number" class="income-inline-input" placeholder="${defNifty}"
+                  id="target-input-nifty-${month.id}"
+                  value="${md.nifty_target != null ? md.nifty_target : ''}"
+                  onchange="setMonthTarget('${month.id}', 'nifty_target', this.value)"
+                  oninput="updateMonthTargetLive('${month.id}', 'nifty', this.value)">
+              </div>
+            </div>
+            <div class="income-field">
+              <span class="income-field-label" style="color:var(--gold)">Gold &amp; Silv</span>
+              <div class="income-input-wrap">
+                <span class="income-prefix" style="color:var(--gold)">₹</span>
+                <input type="number" class="income-inline-input" placeholder="${defGold}"
+                  id="target-input-gold-${month.id}"
+                  value="${md.gold_target != null ? md.gold_target : ''}"
+                  onchange="setMonthTarget('${month.id}', 'gold_target', this.value)"
+                  oninput="updateMonthTargetLive('${month.id}', 'gold', this.value)">
+              </div>
+            </div>
+            <div class="income-field">
+              <span class="income-field-label" style="color:var(--teal)">Liquid Fund</span>
+              <div class="income-input-wrap">
+                <span class="income-prefix" style="color:var(--teal)">₹</span>
+                <input type="number" class="income-inline-input" placeholder="${defLiq}"
+                  id="target-input-liq-${month.id}"
+                  value="${md.liq_target != null ? md.liq_target : ''}"
+                  onchange="setMonthTarget('${month.id}', 'liq_target', this.value)"
+                  oninput="updateMonthTargetLive('${month.id}', 'liq', this.value)">
+              </div>
+            </div>
+            <div class="income-field">
+              <span class="income-field-label" style="color:var(--purple)">Bank Bal</span>
+              <div class="income-input-wrap">
+                <span class="income-prefix" style="color:var(--purple)">₹</span>
+                <input type="number" class="income-inline-input" placeholder="${defBank}"
+                  id="target-input-bank-${month.id}"
+                  value="${md.bank_target != null ? md.bank_target : ''}"
+                  onchange="setMonthTarget('${month.id}', 'bank_target', this.value)"
+                  oninput="updateMonthTargetLive('${month.id}', 'bank', this.value)">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </td>
+  </tr>`;
+}
+
+function renderDynamicTable(months, tbodyId, phase) {
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
+
+  let html = '';
+  months.forEach(m => {
+    const alloc = getMonthAlloc(m);
+    const keys = [m.id+'_pp', m.id+'_mid', m.id+'_nifty', m.id+'_gold', m.id+'_liq', m.id+'_bank'];
+    const complete = keys.every(k => STATE[k]);
+    const isExt = !!m.ext;
+
+    // Income toggle button in month cell
+    const md = MONTH_DATA[m.id] || {};
+    const hasCustom = md.income != null || md.investable != null || (md.bonus && md.bonus > 0) ||
+                      md.pp_target != null || md.mid_target != null || md.nifty_target != null ||
+                      md.gold_target != null || md.liq_target != null || md.bank_target != null;
+    const hasTargetOverrides = md.pp_target != null || md.mid_target != null || md.nifty_target != null ||
+                               md.gold_target != null || md.liq_target != null || md.bank_target != null;
+
+    html += `<tr class="${complete ? 'done' : ''} ${isExt ? 'ext-row' : ''}">
+      <td class="month-cell">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span>${m.label}${isExt ? ' <span style="font-size:9px;color:var(--text3);font-family:var(--mono);">EXT</span>' : ''}</span>
+          <button class="income-toggle-btn ${hasCustom ? 'income-toggle-active' : ''}" 
+            onclick="toggleIncomeRow('${m.id}')" 
+            title="${hasCustom ? 'Edit variable income/bonus/targets' : 'Set variable income, bonus or targets'}"
+            id="income-toggle-${m.id}">
+            ${hasCustom ? (md.bonus ? '💰✨' : '💰') : '₹?'}
+          </button>
+        </div>
+        ${isExt ? '<span class="phase-tag" style="color:var(--red)">Extension</span>' : ''}
+        ${hasCustom ? `<span class="phase-tag" style="color:var(--gold)">Income: ₹${(md.income||DEFAULT_INCOME).toLocaleString('en-IN')}${md.bonus ? ' + ₹'+md.bonus.toLocaleString('en-IN')+' bonus' : ''}${hasTargetOverrides ? ' (custom targets)' : ''}</span>` : ''}
+      </td>
+      ${makeCb(m.id, 'pp',    alloc.pp,   'equity')}
+      ${makeCb(m.id, 'mid',   alloc.mid,  'equity')}
+      ${makeCb(m.id, 'nifty', alloc.nifty,'equity')}
+      ${makeCb(m.id, 'gold',  alloc.gold, 'gold'  )}
+      ${makeCb(m.id, 'liq',   alloc.liq,  'liquid')}
+      ${makeCb(m.id, 'bank',  alloc.bank, 'bank'  )}
+      <td style="padding:8px;">
+        <div class="status-badge ${complete ? 'complete' : ''}">${complete ? '✓' : '○'}</div>
+      </td>
+    </tr>`;
+    html += renderIncomeRow(m, alloc);
+  });
+
+  tbody.innerHTML = html;
+}
+
+function toggleIncomeRow(monthId) {
+  const row = document.getElementById('income-row-' + monthId);
+  if (!row) return;
+  const isVisible = row.style.display !== 'none';
+  row.style.display = isVisible ? 'none' : 'table-row';
+}
+
+function setMonthIncome(monthId, field, value) {
+  if (!MONTH_DATA[monthId]) MONTH_DATA[monthId] = {};
+  const parsed = parseFloat(value);
+  const num = isNaN(parsed) ? null : parsed;
+  MONTH_DATA[monthId][field] = num;
+
+  // Show/hide bonus invest field
+  if (field === 'bonus') {
+    const bonusField = document.getElementById('bonus-invest-field-' + monthId);
+    if (bonusField) bonusField.style.display = (num && num > 0) ? '' : 'none';
+  }
+
+  persistAll();
+  renderTrackerTables();
+  renderAccounts();
+  updateProgress();
+}
+
+function updateMonthIncomeLive(monthId, field, value) {
+  if (!MONTH_DATA[monthId]) MONTH_DATA[monthId] = {};
+  const parsed = parseFloat(value);
+  const num = isNaN(parsed) ? null : parsed;
+  MONTH_DATA[monthId][field] = num;
+
+  // Show/hide bonus invest field
+  if (field === 'bonus') {
+    const bonusField = document.getElementById('bonus-invest-field-' + monthId);
+    if (bonusField) bonusField.style.display = (num && num > 0) ? '' : 'none';
+  }
+
+  // Get month object to calculate new allocations
+  const allMonths = getActiveMonths ? getActiveMonths() : BASE_MONTHS;
+  const monthObj = allMonths.find(m => m.id === monthId);
+  if (!monthObj) return;
+
+  const alloc = getMonthAlloc(monthObj);
+
+  // Update checkbox text labels in real-time
+  const fields = ['pp', 'mid', 'nifty', 'gold', 'liq', 'bank'];
+  fields.forEach(f => {
+    const key = `${monthId}_${f}`;
+    const cb = document.getElementById(key);
+    if (cb) {
+      const label = cb.closest('.cb-wrap');
+      if (label) {
+        const span = label.querySelector('.cb-amount');
+        if (span) {
+          span.textContent = '₹' + alloc[f].toLocaleString('en-IN');
+        }
+      }
+    }
+  });
+
+  // Update total investable text in real-time
+  const totalEl = document.getElementById('total-invest-val-' + monthId);
+  if (totalEl) {
+    totalEl.textContent = '₹' + alloc.totalInvest.toLocaleString('en-IN');
+  }
+
+  // Update placeholders for target inputs to reflect the new default allocations
+  const ratios = monthObj.phase === 1 ? PHASE1_RATIOS : PHASE2_RATIOS;
+  const baseTotalInvest = alloc.investable + alloc.bonusInvest;
+  fields.forEach(f => {
+    const el = document.getElementById(`target-input-${f}-${monthId}`);
+    if (el) {
+      el.placeholder = roundSIP(baseTotalInvest * ratios[f]);
+    }
+  });
+}
+
+function setMonthTarget(monthId, field, value) {
+  if (!MONTH_DATA[monthId]) MONTH_DATA[monthId] = {};
+  const parsed = parseFloat(value);
+  const num = isNaN(parsed) ? null : parsed;
+  MONTH_DATA[monthId][field] = num;
+
+  persistAll();
+  renderTrackerTables();
+  renderAccounts();
+  updateProgress();
+}
+
+function updateMonthTargetLive(monthId, category, value) {
+  if (!MONTH_DATA[monthId]) MONTH_DATA[monthId] = {};
+  const field = category + '_target';
+  const parsed = parseInt(value, 10);
+  const num = isNaN(parsed) ? null : parsed;
+  MONTH_DATA[monthId][field] = num;
+
+  // Get month object to calculate new allocations
+  const allMonths = getActiveMonths ? getActiveMonths() : BASE_MONTHS;
+  const monthObj = allMonths.find(m => m.id === monthId);
+  if (!monthObj) return;
+
+  const alloc = getMonthAlloc(monthObj);
+
+  // Update checkbox text label in real-time
+  const key = `${monthId}_${category}`;
+  const cb = document.getElementById(key);
+  if (cb) {
+    const label = cb.closest('.cb-wrap');
+    if (label) {
+      const span = label.querySelector('.cb-amount');
+      if (span) {
+        span.textContent = '₹' + alloc[category].toLocaleString('en-IN');
+      }
+    }
+  }
+
+  // Update total investable text in real-time
+  const totalEl = document.getElementById('total-invest-val-' + monthId);
+  if (totalEl) {
+    totalEl.textContent = '₹' + alloc.totalInvest.toLocaleString('en-IN');
+  }
+}
+
+// ═══════════════════════════════════════════════
+//   DYNAMIC SUMMATION BAR — all phases combined
+// ═══════════════════════════════════════════════
+function updateSummationBar() {
+  const allMonths = getActiveMonths ? getActiveMonths() : BASE_MONTHS;
+  const p1months  = allMonths.filter(m => m.phase === 1 && !m.ext);
+  const p2months  = allMonths.filter(m => m.phase === 2 && !m.ext);
+  const extMonths = allMonths.filter(m => m.ext);
+
+  const cats = {
+    eq:   { fields: ['pp','mid','nifty'], achieved: 0, planned: 0 },
+    gold: { fields: ['gold'],             achieved: 0, planned: 0 },
+    liq:  { fields: ['liq'],              achieved: 0, planned: 0 },
+    bank: { fields: ['bank'],             achieved: 0, planned: 0 },
+  };
+
+  // Helper to accumulate one set of months into a label
+  const phaseData = { p1: {eq:0,gold:0,liq:0,bank:0}, p2: {eq:0,gold:0,liq:0,bank:0}, ext: {eq:0,gold:0,liq:0,bank:0} };
+  const phaseDataPlan = { p1: {eq:0,gold:0,liq:0,bank:0}, p2: {eq:0,gold:0,liq:0,bank:0}, ext: {eq:0,gold:0,liq:0,bank:0} };
+
+  function accumulate(months, phaseKey) {
+    months.forEach(m => {
+      const alloc = ALLOC_CACHE[m.id] || getMonthAlloc(m);
+      ['pp','mid','nifty'].forEach(f => {
+        phaseDataPlan[phaseKey].eq += alloc[f] || 0;
+        if (STATE[m.id+'_'+f]) phaseData[phaseKey].eq += alloc[f] || 0;
+      });
+      ['gold','liq','bank'].forEach(f => {
+        const cat = f;
+        phaseDataPlan[phaseKey][cat] += alloc[f] || 0;
+        if (STATE[m.id+'_'+f]) phaseData[phaseKey][cat] += alloc[f] || 0;
+      });
+    });
+  }
+
+  accumulate(p1months,  'p1');
+  accumulate(p2months,  'p2');
+  accumulate(extMonths, 'ext');
+
+  // Totals
+  const totalAchieved = {
+    eq:   phaseData.p1.eq   + phaseData.p2.eq   + phaseData.ext.eq,
+    gold: phaseData.p1.gold + phaseData.p2.gold + phaseData.ext.gold,
+    liq:  phaseData.p1.liq  + phaseData.p2.liq  + phaseData.ext.liq,
+    bank: phaseData.p1.bank + phaseData.p2.bank + phaseData.ext.bank,
+  };
+  const totalPlanned = {
+    eq:   phaseDataPlan.p1.eq   + phaseDataPlan.p2.eq   + phaseDataPlan.ext.eq,
+    gold: phaseDataPlan.p1.gold + phaseDataPlan.p2.gold + phaseDataPlan.ext.gold,
+    liq:  phaseDataPlan.p1.liq  + phaseDataPlan.p2.liq  + phaseDataPlan.ext.liq,
+    bank: phaseDataPlan.p1.bank + phaseDataPlan.p2.bank + phaseDataPlan.ext.bank,
+  };
+
+  const fmtSB = n => '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  const fmtPct = (a, p) => p > 0 ? ((a / p) * 100).toFixed(1) + '%' : '0%';
+
+  function setCategory(prefix, achieved, planned, p1a, p2a, exta, p1p, p2p, extp) {
+    const achEl    = document.getElementById('sb-'+prefix+'-achieved');
+    const planEl   = document.getElementById('sb-'+prefix+'-planned');
+    const barEl    = document.getElementById('sb-'+prefix+'-bar');
+    const pctEl    = document.getElementById('sb-'+prefix+'-pct');
+    const brkEl    = document.getElementById('sb-'+prefix+'-breakdown');
+    if (!achEl) return;
+    achEl.textContent = fmtSB(achieved);
+    planEl.textContent = fmtSB(planned);
+    const pct = planned > 0 ? Math.min(100, (achieved / planned) * 100) : 0;
+    barEl.style.width = pct.toFixed(1) + '%';
+    pctEl.textContent = fmtPct(achieved, planned) + ' done';
+
+    // Per-phase breakdown
+    let parts = [];
+    if (p1p > 0) parts.push(`P1: ${fmtSB(p1a)}/${fmtSB(p1p)}`);
+    if (p2p > 0) parts.push(`P2: ${fmtSB(p2a)}/${fmtSB(p2p)}`);
+    if (extp > 0) parts.push(`Ext: ${fmtSB(exta)}/${fmtSB(extp)}`);
+    brkEl.innerHTML = parts.join('<br>');
+  }
+
+  setCategory('eq',
+    totalAchieved.eq, totalPlanned.eq,
+    phaseData.p1.eq, phaseData.p2.eq, phaseData.ext.eq,
+    phaseDataPlan.p1.eq, phaseDataPlan.p2.eq, phaseDataPlan.ext.eq
+  );
+  setCategory('gold',
+    totalAchieved.gold, totalPlanned.gold,
+    phaseData.p1.gold, phaseData.p2.gold, phaseData.ext.gold,
+    phaseDataPlan.p1.gold, phaseDataPlan.p2.gold, phaseDataPlan.ext.gold
+  );
+  setCategory('liq',
+    totalAchieved.liq, totalPlanned.liq,
+    phaseData.p1.liq, phaseData.p2.liq, phaseData.ext.liq,
+    phaseDataPlan.p1.liq, phaseDataPlan.p2.liq, phaseDataPlan.ext.liq
+  );
+  setCategory('bank',
+    totalAchieved.bank, totalPlanned.bank,
+    phaseData.p1.bank, phaseData.p2.bank, phaseData.ext.bank,
+    phaseDataPlan.p1.bank, phaseDataPlan.p2.bank, phaseDataPlan.ext.bank
+  );
+
+  // Update phases note
+  const noteEl = document.getElementById('sumbar-phases-note');
+  if (noteEl) {
+    const parts = ['Phase 1'];
+    if (p2months.length > 0) parts.push('Phase 2');
+    if (extMonths.length > 0) parts.push('Extension');
+    noteEl.textContent = parts.join(' + ');
+  }
+}
+
+
+function renderLump() {
+  Object.keys(LUMP_DEF).forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const input = el.querySelector('.lump-deposit-input');
+    const stored = MONTH_DATA['lump_amt_' + id];
+    if (input && document.activeElement !== input) {
+      input.value = (stored != null && stored !== '') ? stored : '';
+    }
+    // Toggle checked class on the parent lump-item card
+    if (stored != null && stored !== '' && parseInt(stored, 10) > 0) {
+      el.classList.add('checked');
+    } else {
+      el.classList.remove('checked');
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+//   RENDER — TRACKER TABLES (regenerates all months)
+// ═══════════════════════════════════════════════
+function renderTrackerTables() {
+  runSimulation();
+  // Save active element focus and selection details
+  const activeId = document.activeElement ? document.activeElement.id : null;
+  let selStart = null, selEnd = null;
+  try {
+    if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
+      selStart = document.activeElement.selectionStart;
+      selEnd = document.activeElement.selectionEnd;
+    }
+  } catch(e) {}
+
+  const allMonths = getActiveMonths ? getActiveMonths() : BASE_MONTHS;
+  const p1months = allMonths.filter(m => m.phase === 1 && !m.ext);
+  const p2months = allMonths.filter(m => m.phase === 2 && !m.ext);
+  const extMonths = allMonths.filter(m => m.ext);
+
+  renderDynamicTable(p1months, 'phase1-body', 1);
+  renderDynamicTable(p2months, 'phase2-body', 2);
+
+  // Show/hide extension section
+  const extSection = document.getElementById('ext-section');
+  if (extSection) {
+    if (extMonths.length > 0) {
+      extSection.style.display = 'block';
+      renderDynamicTable(extMonths, 'ext-body', 2);
+    } else {
+      extSection.style.display = 'none';
+    }
+  }
+
+  // Update phase footers with proportional defaults
+  updatePhaseFooters();
+
+  // Restore focus and selection
+  if (activeId) {
+    const activeEl = document.getElementById(activeId);
+    if (activeEl) {
+      activeEl.focus();
+      try {
+        if (selStart !== null && selEnd !== null) {
+          activeEl.setSelectionRange(selStart, selEnd);
+        }
+      } catch(e) {}
+    }
+  }
+}
+
+function getPhaseTotalInfo(phaseNum, field) {
+  const allMonths = getActiveMonths ? getActiveMonths() : BASE_MONTHS;
+  const phaseMonths = allMonths.filter(m => m.phase === phaseNum && !m.ext);
+  let achieved = 0;
+  let planned = 0;
+  phaseMonths.forEach(m => {
+    const alloc = getMonthAlloc(m);
+    planned += alloc[field];
+    
+    const key = `${m.id}_${field}`;
+    if (STATE[key]) {
+      achieved += alloc[field];
+    }
+  });
+  return { achieved, planned };
+}
+
+function updatePhaseFooters() {
+  const fields = ['pp', 'mid', 'nifty', 'gold', 'liq', 'bank'];
+  
+  const el1 = document.getElementById('phase1-footer');
+  if (el1) {
+    let html = `<td style="text-align:left; color:var(--text2)">Phase 1 Total</td>`;
+    fields.forEach(f => {
+      const info = getPhaseTotalInfo(1, f);
+      const col = f === 'pp' || f === 'mid' || f === 'nifty' ? 'var(--blue)' : f === 'gold' ? 'var(--gold)' : f === 'liq' ? 'var(--teal)' : 'var(--purple)';
+      html += `<td style="color:${col}; font-size: 10px; font-family: var(--mono); white-space: nowrap;">
+        ₹${info.achieved.toLocaleString('en-IN')}<span style="color:var(--text3); font-size:9px; font-weight:400;">/₹${info.planned.toLocaleString('en-IN')}</span>
+      </td>`;
+    });
+    html += `<td></td>`;
+    el1.innerHTML = html;
+  }
+
+  const el2 = document.getElementById('phase2-footer');
+  if (el2) {
+    let html = `<td style="text-align:left; color:var(--text2)">Phase 2 Total</td>`;
+    fields.forEach(f => {
+      const info = getPhaseTotalInfo(2, f);
+      const col = f === 'pp' || f === 'mid' || f === 'nifty' ? 'var(--blue)' : f === 'gold' ? 'var(--gold)' : f === 'liq' ? 'var(--teal)' : 'var(--purple)';
+      html += `<td style="color:${col}; font-size: 10px; font-family: var(--mono); white-space: nowrap;">
+        ₹${info.achieved.toLocaleString('en-IN')}<span style="color:var(--text3); font-size:9px; font-weight:400;">/₹${info.planned.toLocaleString('en-IN')}</span>
+      </td>`;
+    });
+    html += `<td></td>`;
+    el2.innerHTML = html;
+  }
+}
+
+// ═══════════════════════════════════════════════
+//   RENDER — MANUAL INVESTMENTS
+// ═══════════════════════════════════════════════
+function renderManual() {
+  const listEl  = document.getElementById('manualListBody');
+  const emptyEl = document.getElementById('manualEmpty');
+  const totals  = document.getElementById('manualTotalsRow');
+  if (!listEl) return;
+
+  if (!MANUAL.length) {
+    if (emptyEl) emptyEl.style.display = 'block';
+    listEl.innerHTML = '';
+    if (emptyEl) listEl.appendChild(emptyEl);
+    if (totals) totals.innerHTML = '';
+    return;
+  }
+
+  if (emptyEl) emptyEl.style.display = 'none';
+
+  // Totals by type
+  const sums = { equity: 0, gold: 0, liquid: 0, bank: 0, cash: 0, liquid_cash: 0 };
+  MANUAL.forEach(inv => { if (sums[inv.type] !== undefined) sums[inv.type] += Number(inv.amount || 0); });
+  if (totals) {
+    totals.innerHTML = Object.entries(sums)
+      .filter(entry => Math.abs(entry[1]) >= 0.01)
+      .map(entry => {
+        const t = entry[0];
+        const v = entry[1];
+        return `<span class="manual-total-chip" style="background:rgba(0,0,0,0.3); color:${TYPE_COLORS[t]}; border:1px solid ${TYPE_COLORS[t].replace('var(', 'rgba(').replace(')', ', 0.3)')}">
+          ${TYPE_LABELS[t]}: ₹${v.toLocaleString('en-IN')}
+        </span>`;
+      }).join('');
+  }
+
+  listEl.innerHTML = [...MANUAL].reverse().map(inv => {
+    const col = TYPE_COLORS[inv.type];
+    const dateStr = inv.date ? new Date(inv.date).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) : '';
+    const isNeg = inv.amount < 0;
+    const amtFormatted = Number(Math.abs(inv.amount || 0)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return `<div class="manual-item">
+      <div class="manual-type-dot" style="background:${col}"></div>
+      <div class="manual-info">
+        <div class="manual-item-label">${inv.label || TYPE_LABELS[inv.type]}</div>
+        <div class="manual-item-meta">${TYPE_LABELS[inv.type]}${dateStr ? ' · ' + dateStr : ''}</div>
+      </div>
+      <div class="manual-item-amount" style="color:${isNeg ? 'var(--red)' : col}">${isNeg ? '-' : '+'}₹${amtFormatted}</div>
+      <button class="manual-del-btn" onclick="deleteInvestment('${inv.id}')" title="Remove">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════
+//   CALCULATE TOTALS
+// ═══════════════════════════════════════════════
+function fmt(n) { return '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+function calcTotals() {
+  let equity = 0, gold = 0, liquid = 0, bank = 0;
+
+  // Lump sum deposited amounts
+  Object.keys(LUMP_DEF).forEach(id => {
+    const deposited = MONTH_DATA['lump_amt_' + id];
+    if (deposited != null && deposited !== '') {
+      const amount = parseFloat(deposited) || 0;
+      const type = LUMP_DEF[id].type;
+      if (type === 'equity') equity += amount;
+      if (type === 'liquid') liquid += amount;
+      if (type === 'bank')   bank   += amount;
+    }
+  });
+
+  // Monthly SIPs
+  ACTIVE_MONTHS.forEach(m => {
+    const alloc = ALLOC_CACHE[m.id];
+    if (alloc) {
+      if (STATE[m.id+'_pp'])    equity += alloc.pp;
+      if (STATE[m.id+'_mid'])   equity += alloc.mid;
+      if (STATE[m.id+'_nifty']) equity += alloc.nifty;
+      if (STATE[m.id+'_gold'])  gold   += alloc.gold;
+      if (STATE[m.id+'_liq'])   liquid += alloc.liq;
+      if (STATE[m.id+'_bank'])  bank   += alloc.bank;
+    }
+  });
+
+  // Add initial balances of accounts
+  ACCOUNTS.forEach(acc => {
+    if (acc.category === 'equity') equity += acc.initialBalance || 0;
+    if (acc.category === 'gold')   gold   += acc.initialBalance || 0;
+    // Liquid manual investments should not affect the Liquid Fund Saved goal
+    // if (acc.category === 'liquid') liquid += acc.initialBalance || 0;
+    if (acc.category === 'bank')   bank   += acc.initialBalance || 0;
+  });
+
+  // Manual investments
+  MANUAL.forEach(inv => {
+    if (inv.type === 'equity') equity += inv.amount;
+    if (inv.type === 'gold')   gold   += inv.amount;
+    // Liquid manual investments should not affect the Liquid Fund Saved goal
+    // if (inv.type === 'liquid') liquid += inv.amount;
+    if (inv.type === 'bank')   bank   += inv.amount;
+  });
+
+  bank = Math.max(0, bank - 500); // Baseline 500 is cash, not savings
+
+  return { equity, gold, liquid, bank };
+}
+
+// ═══════════════════════════════════════════════
+//   UPDATE PROGRESS BARS
+// ═══════════════════════════════════════════════
+function fmt(n) { return '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+function updateGoalDisplay() {
+  const fmtGoal = n => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.getElementById('eq-goal-val').textContent   = fmtGoal(GOALS.equity);
+  document.getElementById('gold-goal-val').textContent = fmtGoal(GOALS.gold);
+  document.getElementById('liq-goal-val').textContent  = fmtGoal(GOALS.liquid);
+  document.getElementById('bank-goal-val').textContent = fmtGoal(GOALS.bank);
+}
+
+function updateHeaderSub() {
+  const subEl = document.getElementById('headerSub');
+  if (!subEl) return;
+  const startLabel = BASE_MONTHS[0].label;
+  const lastMonth = ACTIVE_MONTHS[ACTIVE_MONTHS.length - 1];
+  const endLabel = lastMonth ? lastMonth.label : 'April 2027';
+  subEl.textContent = `${startLabel} → ${endLabel} · ₹10,000/mo income · Student Plan · Default Investable: ₹${OPTIMAL_INVESTABLE.toLocaleString('en-IN')}/mo`;
+}
+
+function updatePhaseLabels() {
+  const p1Label = document.getElementById('phase1-label');
+  if (p1Label) {
+    p1Label.textContent = `── PHASE 1 · JULY–DECEMBER 2026 · EXPENSES ₹${(DEFAULT_INCOME - OPTIMAL_INVESTABLE).toLocaleString('en-IN')} · INVESTABLE ₹${OPTIMAL_INVESTABLE.toLocaleString('en-IN')}/MONTH ──`;
+  }
+  const p2Label = document.getElementById('phase2-label');
+  if (p2Label) {
+    p2Label.textContent = `── PHASE 2 · JANUARY–APRIL 2027 · EXPENSES ₹2,000 · INVESTABLE ₹8,000/MONTH ──`;
+  }
+}
+
+function updateSummaryBoxes(t) {
+  const eqValEl = document.getElementById('sumBoxEqVal');
+  const eqMetaEl = document.getElementById('sumBoxEqMeta');
+  const goldValEl = document.getElementById('sumBoxGoldVal');
+  const goldMetaEl = document.getElementById('sumBoxGoldMeta');
+  const liqValEl = document.getElementById('sumBoxLiqVal');
+  const liqMetaEl = document.getElementById('sumBoxLiqMeta');
+  const bankValEl = document.getElementById('sumBoxBankVal');
+  const bankMetaEl = document.getElementById('sumBoxBankMeta');
+
+  let sipEq = 0, sipGold = 0, sipLiq = 0, sipBank = 0;
+  ACTIVE_MONTHS.forEach(m => {
+    const alloc = ALLOC_CACHE[m.id];
+    if (alloc) {
+      if (STATE[m.id+'_pp'])    sipEq += alloc.pp;
+      if (STATE[m.id+'_mid'])   sipEq += alloc.mid;
+      if (STATE[m.id+'_nifty']) sipEq += alloc.nifty;
+      if (STATE[m.id+'_gold'])  sipGold += alloc.gold;
+      if (STATE[m.id+'_liq'])   sipLiq += alloc.liq;
+      if (STATE[m.id+'_bank'])  sipBank += alloc.bank;
+    }
+  });
+
+  let lumpEq = 0, lumpLiq = 0, lumpBank = 0;
+  Object.keys(LUMP_DEF).forEach(id => {
+    const deposited = MONTH_DATA['lump_amt_' + id];
+    if (deposited != null && deposited !== '') {
+      const amount = parseInt(deposited, 10) || 0;
+      const type = LUMP_DEF[id].type;
+      if (type === 'equity') lumpEq += amount;
+      if (type === 'liquid') lumpLiq += amount;
+      if (type === 'bank')   lumpBank += amount;
+    }
+  });
+
+  let manEq = 0, manGold = 0, manLiq = 0, manBank = 0;
+  ACCOUNTS.forEach(acc => {
+    if (acc.category === 'equity') manEq += acc.initialBalance || 0;
+    if (acc.category === 'gold')   manGold += acc.initialBalance || 0;
+    // Liquid manual investments are ignored for the Liquid Fund Saved tracker
+    // if (acc.category === 'liquid') manLiq += acc.initialBalance || 0;
+    if (acc.category === 'bank')   manBank += acc.initialBalance || 0;
+  });
+  MANUAL.forEach(inv => {
+    if (inv.type === 'equity') manEq += inv.amount;
+    if (inv.type === 'gold')   manGold += inv.amount;
+    // Liquid manual investments are ignored for the Liquid Fund Saved tracker
+    // if (inv.type === 'liquid') manLiq += inv.amount;
+    if (inv.type === 'bank')   manBank += inv.amount;
+  });
+
+  manBank = Math.max(0, manBank - 500); // Exclude baseline 500 from savings manual breakdown
+
+  if (eqValEl) eqValEl.textContent = fmt(EQUITY_BASE + t.equity);
+  if (eqMetaEl) eqMetaEl.textContent = `SIP: ${fmt(sipEq)} · Lump: ${fmt(lumpEq)} · Manual: ${fmt(manEq)}`;
+
+  if (goldValEl) goldValEl.textContent = fmt(t.gold);
+  if (goldMetaEl) goldMetaEl.textContent = `SIP: ${fmt(sipGold)} · Manual: ${fmt(manGold)}`;
+
+  if (liqValEl) liqValEl.textContent = fmt(t.liquid);
+  if (liqMetaEl) liqMetaEl.textContent = `SIP: ${fmt(sipLiq)} · Lump: ${fmt(lumpLiq)} · Manual: ${fmt(manLiq)}`;
+
+  if (bankValEl) bankValEl.textContent = fmt(t.bank);
+  if (bankMetaEl) bankMetaEl.textContent = `SIP: ${fmt(sipBank)} · Lump: ${fmt(lumpBank)} · Manual: ${fmt(manBank)}`;
+}
+
+function updateProgress() {
+  runSimulation();
+  updateHeaderSub();
+  updatePhaseLabels();
+  
+  const t = calcTotals();
+  updateSummaryBoxes(t);
+  
+  const totalEq = EQUITY_BASE + t.equity;
+
+  // Equity
+  const eqPct = Math.min(100, (totalEq / GOALS.equity) * 100);
+  document.getElementById('eqCurrent').textContent = fmt(totalEq);
+  document.getElementById('eqBar').style.width = eqPct.toFixed(1) + '%';
+  document.getElementById('eqPct').textContent = eqPct.toFixed(1) + '% complete';
+
+  // Gold
+  const gPct = Math.min(100, (t.gold / GOALS.gold) * 100);
+  document.getElementById('goldCurrent').textContent = fmt(t.gold);
+  document.getElementById('goldBar').style.width = gPct.toFixed(1) + '%';
+  const goldRatio = totalEq > 0 ? ((t.gold / totalEq) * 100).toFixed(1) : '0';
+  document.getElementById('goldPct').textContent = gPct.toFixed(1) + '% · ' + goldRatio + '% of equity';
+
+  // Liquid
+  const depositedLiqStr = MONTH_DATA['lump_amt_ls-liquid'];
+  const lumpLiqAmt = (depositedLiqStr != null && depositedLiqStr !== '') ? (parseFloat(depositedLiqStr) || 0) : 0;
+  const targetLiquidForProgress = Math.max(0, t.liquid - lumpLiqAmt);
+  const lPct = Math.min(100, (targetLiquidForProgress / GOALS.liquid) * 100);
+  document.getElementById('liqCurrent').textContent = fmt(t.liquid);
+  document.getElementById('liqBar').style.width = lPct.toFixed(1) + '%';
+  document.getElementById('liqPct').textContent = lPct.toFixed(1) + '% complete';
+
+  // Bank
+  const bPct = Math.min(100, (t.bank / GOALS.bank) * 100);
+  document.getElementById('bankCurrent').textContent = fmt(t.bank);
+  document.getElementById('bankBar').style.width = bPct.toFixed(1) + '%';
+  document.getElementById('bankPct').textContent = bPct.toFixed(1) + '% · ' + fmt(t.bank) + ' saved';
+
+  // Update dynamic summation bar
+  try { updateSummationBar(); } catch(e) { console.error('updateSummationBar error:', e); }
+}
+
+function renderAll() {
+  try { runSimulation(); } catch (e) { console.error('Error in runSimulation:', e); }
+  try { renderAccounts(); } catch (e) { console.error('Error in renderAccounts:', e); }
+  try { renderTrackerTables(); } catch (e) { console.error('Error in renderTrackerTables:', e); }
+  try { renderLump(); } catch (e) { console.error('Error in renderLump:', e); }
+  try { renderManual(); } catch (e) { console.error('Error in renderManual:', e); }
+  try { updateGoalDisplay(); } catch (e) { console.error('Error in updateGoalDisplay:', e); }
+  try { updateProgress(); } catch (e) { console.error('Error in updateProgress:', e); }
+}
+
+// ═══════════════════════════════════════════════
+//   CHECKBOX HANDLERS
+// ═══════════════════════════════════════════════
+function toggleCb(key) {
+  STATE[key] = !STATE[key];
+  persistAll();
+  renderTrackerTables();
+  renderAccounts();
+  updateProgress();
+  const checkbox = document.getElementById(key);
+  if (checkbox) {
+    const box = checkbox.nextElementSibling;
+    if (box && box.classList.contains('cb-box')) {
+      anime({ targets: box, scale: STATE[key] ? [0.8, 1.2, 1] : [1.1, 0.9, 1], duration: 400, easing: 'easeOutElastic(1, .5)' });
+    }
+  }
+}
+
+function setLumpDeposit(id, value) {
+  if (!MONTH_DATA) MONTH_DATA = {};
+  MONTH_DATA['lump_amt_' + id] = (value === '' || value == null) ? null : value;
+  persistAll();
+  renderLump();
+  renderAccounts();
+  updateProgress();
+}
+
+function resetAll() {
+  if (!confirm('Reset all SIP progress, income overrides, manual investments, and custom accounts? This cannot be undone.')) return;
+  STATE = {}; MANUAL = []; MONTH_DATA = {};
+  ACCOUNTS = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+  persistAll();
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════
+//   EDITABLE GOALS
+// ═══════════════════════════════════════════════
+const GOAL_KEYS = { equity: 'eq', gold: 'gold', liquid: 'liq', bank: 'bank' };
+
+function startEditGoal(type) {
+  const prefix = GOAL_KEYS[type];
+  const displayEl = document.getElementById(prefix + '-target-display');
+  const currentVal = GOALS[type];
+  
+  const input = document.createElement('input');
+  input.className = 'goal-target-input';
+  input.type = 'number';
+  input.value = currentVal;
+  input.min = 1;
+
+  displayEl.style.display = 'none';
+  displayEl.parentNode.appendChild(input);
+  input.focus();
+  input.select();
+
+  function commit() {
+    const val = parseInt(input.value, 10);
+    if (val > 0) {
+      GOALS[type] = val;
+      persistAll();
+      updateGoalDisplay();
+      updateProgress();
+    }
+    input.remove();
+    displayEl.style.display = '';
+  }
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') commit();
+    if (e.key === 'Escape') { input.remove(); displayEl.style.display = ''; }
+  });
+  input.addEventListener('blur', commit);
+}
+
+// ═══════════════════════════════════════════════
+//   ACCOUNTS MANAGEMENT
+// ═══════════════════════════════════════════════
+function getAccountBalance(acc) {
+  let bal = acc.initialBalance || 0;
+  // Convert USD accounts to INR
+  if (acc.currency === 'USD') {
+    bal = bal * USD_TO_INR;
+  }
+  MANUAL.forEach(inv => {
+    if (inv.accountId === acc.id) {
+      bal += inv.amount; // inv.amount is always stored in INR
+    }
+  });
+
+  // Add monthly tracker contributions dynamically
+  if (acc.id === 'mutual_funds') {
+    const getLumpVal = (id) => {
+      const entered = MONTH_DATA['lump_amt_' + id];
+      return (entered != null && entered !== '') ? (parseFloat(entered) || 0) : 0;
+    };
+    bal += getLumpVal('ls-pp') + getLumpVal('ls-midcap') + getLumpVal('ls-nifty');
+
+    ACTIVE_MONTHS.forEach(m => {
+      const alloc = ALLOC_CACHE[m.id];
+      if (alloc) {
+        if (STATE[m.id+'_pp'])    bal += alloc.pp;
+        if (STATE[m.id+'_mid'])   bal += alloc.mid;
+        if (STATE[m.id+'_nifty']) bal += alloc.nifty;
+      }
+    });
+  } else if (acc.id === 'gold') {
+    ACTIVE_MONTHS.forEach(m => {
+      const alloc = ALLOC_CACHE[m.id];
+      if (alloc) {
+        if (STATE[m.id+'_gold'])  bal += alloc.gold;
+      }
+    });
+  } else if (acc.id === 'liquid') {
+    // Lump sum head-start
+    const lumpLiqEntered = MONTH_DATA['lump_amt_ls-liquid'];
+    if (lumpLiqEntered != null && lumpLiqEntered !== '') {
+      bal += parseFloat(lumpLiqEntered) || 0;
+    }
+    // Monthly tracker SIP ticks
+    ACTIVE_MONTHS.forEach(m => {
+      const alloc = ALLOC_CACHE[m.id];
+      if (alloc) {
+        if (STATE[m.id+'_liq'])   bal += alloc.liq;
+      }
+    });
+  } else if (acc.id === 'indian') {
+    const getLumpVal = (id) => {
+      const entered = MONTH_DATA['lump_amt_' + id];
+      return (entered != null && entered !== '') ? (parseFloat(entered) || 0) : 0;
+    };
+    bal += getLumpVal('ls-bank');
+
+    ACTIVE_MONTHS.forEach(m => {
+      const alloc = ALLOC_CACHE[m.id];
+      if (alloc) {
+        if (STATE[m.id+'_bank'])  bal += alloc.bank;
+      }
+    });
+  }
+
+  return bal;
+}
+
+function updateNetWorth() {
+  const amountEl = document.getElementById('networthAmount');
+  const subEl    = document.getElementById('networthSub');
+  const breakEl  = document.getElementById('networthBreakdown');
+  if (!amountEl) return;
+
+  // Sum every account balance
+  let total = 0;
+  const buckets = { equity: 0, gold: 0, liquid: 0, bank: 0, cash: 0, liquid_cash: 0 };
+  ACCOUNTS.forEach(acc => {
+    const bal = getAccountBalance(acc);
+    total += bal;
+    
+    if (acc.id === 'indian') {
+      const cashPart = Math.min(bal, 500);
+      const bankPart = Math.max(0, bal - 500);
+      buckets['cash'] += cashPart;
+      buckets['bank'] += bankPart;
+    } else {
+      if (buckets[acc.category] !== undefined) buckets[acc.category] += bal;
+      else buckets['cash'] = (buckets['cash'] || 0) + bal;
+    }
+  });
+
+  const fmt2 = n => Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  amountEl.textContent = '₹' + fmt2(total);
+  subEl.textContent    = `Across ${ACCOUNTS.length} account${ACCOUNTS.length !== 1 ? 's' : ''}`;
+
+  // Breakdown chips: merge liquid + liquid_cash under one label
+  const groups = [
+    { label: 'Equity',      color: 'var(--blue)',   val: buckets.equity },
+    { label: 'Gold/Silver', color: 'var(--gold)',   val: buckets.gold },
+    { label: 'Liquid',      color: 'var(--teal)',   val: buckets.liquid + buckets.liquid_cash },
+    { label: 'Bank Svgs',   color: 'var(--purple)', val: buckets.bank },
+    { label: 'Cash',        color: 'var(--purple)', val: buckets.cash },
+  ].filter(g => g.val > 0);
+
+  breakEl.innerHTML = groups.map(g => `
+    <div class="nw-chip">
+      <span class="nw-chip-label" style="color:${g.color}">${g.label}</span>
+      <span class="nw-chip-val" style="color:${g.color}">₹${fmt2(g.val)}</span>
+    </div>
+  `).join('');
+
+  // Keep FX rate display in sync
+  const fxEl = document.getElementById('fxRateDisplay');
+  if (fxEl) fxEl.textContent = Number(USD_TO_INR).toFixed(2);
+}
+
+function startEditFxRate() {
+  const displayEl = document.getElementById('fxRateDisplay');
+  if (!displayEl) return;
+
+  const input = document.createElement('input');
+  input.type = 'number';
+  input.value = USD_TO_INR.toFixed(2);
+  input.step = '0.01';
+  input.min = '1';
+  input.style.cssText = 'width:65px; background:rgba(240,180,41,0.08); border:1px solid var(--gold); border-radius:4px; color:var(--gold); font-family:var(--mono); font-size:10px; padding:1px 5px; outline:none;';
+
+  displayEl.replaceWith(input);
+  input.focus();
+  input.select();
+
+  function commit() {
+    const val = parseFloat(input.value);
+    if (val > 0) {
+      USD_TO_INR = val;
+      persistAll();
+      renderAccounts(); // also calls updateNetWorth
+    }
+    // Restore the display span
+    const span = document.createElement('span');
+    span.id = 'fxRateDisplay';
+    span.onclick = startEditFxRate;
+    span.title = 'Click to update exchange rate';
+    span.style.cssText = 'color:var(--gold); cursor:pointer; border-bottom:1px dashed rgba(240,180,41,0.4); padding-bottom:1px;';
+    span.textContent = Number(USD_TO_INR).toFixed(2);
+    input.replaceWith(span);
+  }
+
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { input.blur(); }
+    if (e.key === 'Escape') { input.value = USD_TO_INR.toFixed(2); input.blur(); }
+  });
+}
+
+function renderAccounts() {
+  const container = document.getElementById('accountsBar');
+  if (!container) return;
+
+  // Build account cards as real DOM nodes for drag-and-drop
+  container.innerHTML = '';
+
+  ACCOUNTS.forEach(acc => {
+    const bal = getAccountBalance(acc);
+    const categoryColor = TYPE_COLORS[acc.category] || 'var(--text)';
+
+    const card = document.createElement('div');
+    card.className = 'account-card';
+    card.draggable = true;
+    card.dataset.accId = acc.id;
+    card.style.position = 'relative';
+    card.innerHTML = `
+      <span class="drag-handle">⠿⠿</span>
+      <div class="account-name" style="color:${categoryColor}; display:flex; justify-content:space-between; align-items:center;">
+        <span style="overflow:hidden; text-overflow:ellipsis;">${acc.name}</span>
+        <span class="acc-edit-icon" style="font-size:11px; opacity:0.5; cursor:pointer;" onclick="openEditAccountModal(event, '${acc.id}')" title="Edit Account">✎</span>
+      </div>
+      <div class="account-balance">${
+        acc.currency === 'USD'
+          ? `<span style="font-size:11px;color:var(--text3);font-family:var(--mono);display:block;">$${Number((acc.initialBalance||0) + MANUAL.filter(inv=>inv.accountId===acc.id).reduce((s,i)=>s+(i.usdAmount||0),0)).toFixed(2)}</span>₹${Number(getAccountBalance(acc)).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}`
+          : `₹${Number(bal).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}`
+      }</div>
+    `;
+
+    // Click to add transaction (only if not dragging)
+    card.addEventListener('click', () => {
+      if (!container._dragging) openAddModalWithAccount(acc.id);
+    });
+
+    // ── Drag events ──
+    card.addEventListener('dragstart', e => {
+      container._dragging = true;
+      container._dragId = acc.id;
+      card.classList.add('dragging');
+      container.classList.add('drag-active');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', acc.id);
+    });
+
+    card.addEventListener('dragend', () => {
+      card.classList.remove('dragging');
+      container.classList.remove('drag-active');
+      container.querySelectorAll('.account-card').forEach(c => c.classList.remove('drag-over'));
+      // Persist new order after a tick
+      setTimeout(() => { container._dragging = false; }, 50);
+    });
+
+    card.addEventListener('dragover', e => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      container.querySelectorAll('.account-card').forEach(c => c.classList.remove('drag-over'));
+      if (container._dragId !== acc.id) card.classList.add('drag-over');
+    });
+
+    card.addEventListener('dragleave', () => {
+      card.classList.remove('drag-over');
+    });
+
+    card.addEventListener('drop', e => {
+      e.preventDefault();
+      card.classList.remove('drag-over');
+      const fromId = e.dataTransfer.getData('text/plain');
+      const toId = acc.id;
+      if (fromId === toId) return;
+
+      // Reorder ACCOUNTS array
+      const fromIdx = ACCOUNTS.findIndex(a => a.id === fromId);
+      const toIdx   = ACCOUNTS.findIndex(a => a.id === toId);
+      if (fromIdx === -1 || toIdx === -1) return;
+
+      const [moved] = ACCOUNTS.splice(fromIdx, 1);
+      ACCOUNTS.splice(toIdx, 0, moved);
+      persistAll();
+      renderAccounts();
+    });
+
+    container.appendChild(card);
+  });
+
+  // Add account button (not draggable)
+  const addCard = document.createElement('div');
+  addCard.className = 'add-account-card';
+  addCard.innerHTML = '<span>+ Add Account</span>';
+  addCard.addEventListener('click', openAddAccountModal);
+  container.appendChild(addCard);
+
+  // Keep net worth box in sync
+  updateNetWorth();
+}
+
+function openAddAccountModal() {
+  document.getElementById('acc-name').value = '';
+  document.getElementById('acc-initial').value = '';
+  document.getElementById('acc-category').value = 'bank';
+  document.getElementById('addAccountModal').classList.add('open');
+}
+
+function closeAddAccountModal() {
+  document.getElementById('addAccountModal').classList.remove('open');
+}
+
+function submitAccount() {
+  const name = document.getElementById('acc-name').value.trim();
+  const initialRaw = document.getElementById('acc-initial').value;
+  const initialBalance = parseFloat(initialRaw) || 0;
+  const category = document.getElementById('acc-category').value;
+
+  if (!name) {
+    document.getElementById('acc-name').focus();
+    return;
+  }
+
+  const id = 'acc_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 4);
+  ACCOUNTS.push({ id, name, category, initialBalance });
+  persistAll();
+  closeAddAccountModal();
+  renderAll();
+}
+
+function openEditAccountModal(e, id) {
+  e.stopPropagation();
+  const acc = ACCOUNTS.find(a => a.id === id);
+  if (!acc) return;
+  document.getElementById('edit-acc-id').value = id;
+  document.getElementById('edit-acc-name').value = acc.name;
+  document.getElementById('edit-acc-initial').value = acc.initialBalance || 0;
+  document.getElementById('editAccountModal').classList.add('open');
+}
+
+function closeEditAccountModal() {
+  document.getElementById('editAccountModal').classList.remove('open');
+}
+
+function saveAccountEdit() {
+  const id = document.getElementById('edit-acc-id').value;
+  const name = document.getElementById('edit-acc-name').value.trim();
+  const initial = parseFloat(document.getElementById('edit-acc-initial').value) || 0;
+  
+  const acc = ACCOUNTS.find(a => a.id === id);
+  if (acc && name) {
+    acc.name = name;
+    acc.initialBalance = initial;
+    persistAll();
+    renderAll();
+    closeEditAccountModal();
+  }
+}
+
+function deleteAccount() {
+  document.getElementById('deleteConfirmModal').classList.add('open');
+}
+
+function closeDeleteConfirmModal() {
+  document.getElementById('deleteConfirmModal').classList.remove('open');
+}
+
+function confirmDeleteAccount() {
+  const id = document.getElementById('edit-acc-id').value;
+  ACCOUNTS = ACCOUNTS.filter(a => a.id !== id);
+  persistAll();
+  renderAll();
+  closeDeleteConfirmModal();
+  closeEditAccountModal();
+}
+
+// ═══════════════════════════════════════════════
+//   ADD TRANSACTION MODAL (ADD)
+// ═══════════════════════════════════════════════
+function populateAccountSelect(selectedId = '') {
+  const select = document.getElementById('inv-account-id');
+  if (!select) return;
+
+  select.innerHTML = ACCOUNTS.map(acc => `
+    <option value="${acc.id}" ${acc.id === selectedId ? 'selected' : ''}>
+      ${acc.name} (${TYPE_LABELS[acc.category]})
+    </option>
+  `).join('');
+  
+  onAccountSelectChange();
+}
+
+function onAccountSelectChange() {
+  const accountId = document.getElementById('inv-account-id').value;
+  const acc = ACCOUNTS.find(a => a.id === accountId);
+  const fxField = document.getElementById('fx-rate-field');
+  const label = document.getElementById('inv-amount-label');
+  const amountInput = document.getElementById('inv-amount');
+  const usdInput = document.getElementById('inv-amount-usd');
+  const fxRateInput = document.getElementById('inv-fx-rate');
+  
+  if (acc && acc.currency === 'USD') {
+    if (fxField) fxField.style.display = 'flex';
+    if (label) label.textContent = 'Equivalent (₹)';
+    if (amountInput) {
+      amountInput.readOnly = true;
+      amountInput.style.opacity = '0.7';
+    }
+    if (fxRateInput && !fxRateInput.value) {
+      fxRateInput.value = USD_TO_INR;
+    }
+    updateInrFromUsd();
+  } else {
+    if (fxField) fxField.style.display = 'none';
+    if (label) label.textContent = 'Amount (₹)';
+    if (amountInput) {
+      amountInput.readOnly = false;
+      amountInput.style.opacity = '1';
+    }
+    if (usdInput) usdInput.value = '';
+  }
+}
+
+function updateInrFromUsd() {
+  const usdInput = document.getElementById('inv-amount-usd');
+  const fxRateInput = document.getElementById('inv-fx-rate');
+  const amountInput = document.getElementById('inv-amount');
+  if (!usdInput || !fxRateInput || !amountInput) return;
+  
+  const usd = parseFloat(usdInput.value) || 0;
+  const rate = parseFloat(fxRateInput.value) || 0;
+  
+  if (usd > 0 && rate > 0) {
+    amountInput.value = (usd * rate).toFixed(2);
+  } else {
+    amountInput.value = '';
+  }
+}
+
+let currentTxType = 'add';
+function setTxType(type) {
+  currentTxType = type;
+  const btnAdd = document.getElementById('txBtnAdd');
+  const btnSub = document.getElementById('txBtnSub');
+  const submitBtn = document.getElementById('addModalSubmitBtn');
+  
+  if (type === 'add') {
+    if (btnAdd) btnAdd.classList.add('active');
+    if (btnSub) btnSub.classList.remove('active');
+    if (submitBtn) {
+      submitBtn.textContent = 'Add';
+      submitBtn.style.background = 'var(--blue)';
+      submitBtn.onmouseover = () => submitBtn.style.background = '#93c5fd';
+      submitBtn.onmouseout = () => submitBtn.style.background = 'var(--blue)';
+    }
+  } else {
+    if (btnSub) btnSub.classList.add('active');
+    if (btnAdd) btnAdd.classList.remove('active');
+    if (submitBtn) {
+      submitBtn.textContent = 'Subtract';
+      submitBtn.style.background = 'var(--red)';
+      submitBtn.onmouseover = () => submitBtn.style.background = '#fca5a5';
+      submitBtn.onmouseout = () => submitBtn.style.background = 'var(--red)';
+    }
+  }
+}
+
+function openAddModal(preselectedAccountId = '') {
+  setTxType('add');
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('inv-date').value = today;
+  document.getElementById('inv-amount').value = '';
+  document.getElementById('inv-label').value = '';
+  
+  populateAccountSelect(preselectedAccountId || (ACCOUNTS[0] ? ACCOUNTS[0].id : ''));
+  
+  document.getElementById('addModal').classList.add('open');
+  setTimeout(() => document.getElementById('inv-amount').focus(), 100);
+}
+
+function openAddModalWithAccount(accountId) {
+  openAddModal(accountId);
+}
+
+function closeAddModal() {
+  document.getElementById('addModal').classList.remove('open');
+}
+
+function submitInvestment() {
+  try {
+    const amountRaw = document.getElementById('inv-amount').value;
+    let amount = parseFloat(amountRaw);
+    if (isNaN(amount) || amount === 0) {
+      document.getElementById('inv-amount').focus();
+      document.getElementById('inv-amount').style.borderColor = 'var(--red)';
+      setTimeout(() => document.getElementById('inv-amount').style.borderColor = '', 1000);
+      return;
+    }
+
+    const accountId = document.getElementById('inv-account-id').value;
+    const account = ACCOUNTS.find(a => a.id === accountId);
+    if (!account) return;
+    
+    if (currentTxType === 'sub') {
+      amount = -Math.abs(amount);
+    } else {
+      amount = Math.abs(amount);
+    }
+
+    const inv = {
+      id:        Date.now().toString(36) + Math.random().toString(36).substr(2, 4),
+      accountId: accountId,
+      type:      account.category,
+      amount:    amount,
+      label:     document.getElementById('inv-label').value.trim(),
+      date:      document.getElementById('inv-date').value,
+    };
+    
+    if (account.currency === 'USD') {
+      inv.usdAmount = parseFloat(document.getElementById('inv-amount-usd').value) || 0;
+      inv.fxRate = parseFloat(document.getElementById('inv-fx-rate').value) || 0;
+      if (currentTxType === 'sub') {
+        inv.usdAmount = -Math.abs(inv.usdAmount);
+      }
+    }
+
+    MANUAL.push(inv);
+    persistAll();
+    try {
+      renderAll();
+    } catch (renderErr) {
+      console.error('Error rendering UI in submitInvestment:', renderErr);
+    }
+    closeAddModal();
+
+    // Bounce the FAB
+    try {
+      anime({ targets: '#fabBtn', scale: [1, 1.3, 1], duration: 400, easing: 'easeOutElastic(1, .5)' });
+    } catch (animErr) {}
+
+    // Switch to tracker tab if not there
+    const trackerPanel = document.getElementById('tab-tracker');
+    if (trackerPanel && !trackerPanel.classList.contains('active')) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      trackerPanel.classList.add('active');
+      const tabBtn = document.querySelector('.tab-btn');
+      if (tabBtn) tabBtn.classList.add('active');
+    }
+    // Scroll to manual section
+    setTimeout(() => {
+      document.querySelector('.manual-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 300);
+  } catch (err) {
+    console.error('Error in submitInvestment:', err);
+    try { closeAddModal(); } catch (e) {}
+  }
+}
+
+function deleteInvestment(id) {
+  try {
+    MANUAL = MANUAL.filter(inv => inv.id !== id);
+    persistAll();
+    try {
+      renderAll();
+    } catch (renderErr) {
+      console.error('Error rendering UI in deleteInvestment:', renderErr);
+    }
+  } catch (err) {
+    console.error('Error in deleteInvestment:', err);
+  }
+}
+
+// ═══════════════════════════════════════════════
+//   TABS
+// ═══════════════════════════════════════════════
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const activePanel = document.getElementById('tab-'+id);
+  activePanel.classList.add('active');
+  btn.classList.add('active');
+  anime({ targets: activePanel, translateY: [15, 0], opacity: [0, 1], duration: 500, easing: 'easeOutExpo' });
+}
+
+// ═══════════════════════════════════════════════
+//   LUMP SUM TOGGLE
+// ═══════════════════════════════════════════════
+function toggleLumpSum() {
+  const el = document.getElementById('lumpSumSection');
+  const btn = document.getElementById('toggleLumpBtn');
+  if (!el || !btn) return;
+  const isHidden = el.style.display === 'none';
+  if (isHidden) {
+    el.style.display = 'block';
+    el.style.overflow = 'hidden';
+    btn.textContent = '👁️ Hide Lump Sum';
+    localStorage.setItem('fintracker_hide_lump', 'false');
+    anime({
+      targets: el,
+      height: [0, el.scrollHeight],
+      opacity: [0, 1],
+      duration: 500,
+      easing: 'easeOutExpo',
+      complete: () => {
+        el.style.height = '';
+        el.style.overflow = '';
+      }
+    });
+  } else {
+    btn.textContent = '👁️ Show Lump Sum';
+    localStorage.setItem('fintracker_hide_lump', 'true');
+    el.style.overflow = 'hidden';
+    anime({
+      targets: el,
+      height: 0,
+      opacity: 0,
+      duration: 400,
+      easing: 'easeOutExpo',
+      complete: () => {
+        el.style.display = 'none';
+        el.style.height = '';
+        el.style.overflow = '';
+      }
+    });
+  }
+}
+
+function initLumpToggle() {
+  const hideLump = localStorage.getItem('fintracker_hide_lump') === 'true';
+  const el = document.getElementById('lumpSumSection');
+  const btn = document.getElementById('toggleLumpBtn');
+  if (el && btn) {
+    if (hideLump) {
+      el.style.display = 'none';
+      btn.textContent = '👁️ Show Lump Sum';
+    } else {
+      el.style.display = 'block';
+      btn.textContent = '👁️ Hide Lump Sum';
+    }
+  }
+}
+
+function toggleNetWorth() {
+  const el  = document.getElementById('networthBox');
+  const btn = document.getElementById('toggleNWBtn');
+  if (!el || !btn) return;
+  const isHidden = el.style.display === 'none';
+  if (isHidden) {
+    el.style.display = 'flex';
+    el.style.overflow = 'hidden';
+    btn.textContent = '👁️ Hide Net Worth';
+    localStorage.setItem('fintracker_hide_nw', 'false');
+    anime({
+      targets: el,
+      height: [0, el.scrollHeight],
+      opacity: [0, 1],
+      duration: 420,
+      easing: 'easeOutExpo',
+      complete: () => { el.style.height = ''; el.style.overflow = ''; }
+    });
+  } else {
+    btn.textContent = '👁️ Show Net Worth';
+    localStorage.setItem('fintracker_hide_nw', 'true');
+    el.style.overflow = 'hidden';
+    anime({
+      targets: el,
+      height: 0,
+      opacity: 0,
+      duration: 320,
+      easing: 'easeOutExpo',
+      complete: () => { el.style.display = 'none'; el.style.height = ''; el.style.overflow = ''; }
+    });
+  }
+}
+
+function initNetWorthToggle() {
+  const hide = localStorage.getItem('fintracker_hide_nw') === 'true';
+  const el  = document.getElementById('networthBox');
+  const btn = document.getElementById('toggleNWBtn');
+  if (el && btn) {
+    if (hide) {
+      el.style.display = 'none';
+      btn.textContent = '👁️ Show Net Worth';
+    } else {
+      el.style.display = 'flex';
+      btn.textContent = '👁️ Hide Net Worth';
+    }
+  }
+}
+
+// Close modals on overlay click
+['addModal','addAccountModal','editAccountModal','deleteConfirmModal'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('open');
+    });
+  }
+});
+
+// ═══════════════════════════════════════════════
+//   INIT
+// ═══════════════════════════════════════════════
+loadLocal();
+renderAll();
+
+initLumpToggle();
+initNetWorthToggle();
+
+// Page load animations
+anime({ targets: 'header', translateY: [-50, 0], opacity: [0, 1], duration: 800, easing: 'easeOutExpo' });
+anime({ targets: '.account-card, .add-account-card', scale: [0.9, 1], opacity: [0, 1], delay: anime.stagger(50, {start: 300}), duration: 600, easing: 'easeOutExpo' });
+anime({ targets: '.goal-card', translateY: [20, 0], opacity: [0, 1], delay: anime.stagger(100, {start: 300}), duration: 800, easing: 'easeOutExpo' });
+anime({ targets: '.tab-btn', translateY: [10, 0], opacity: [0, 1], delay: anime.stagger(50, {start: 600}), duration: 600, easing: 'easeOutExpo' });
+anime({ targets: '#tab-tracker', translateY: [20, 0], opacity: [0, 1], delay: 800, duration: 800, easing: 'easeOutExpo' });
+anime({ targets: '#fabBtn', scale: [0, 1], opacity: [0, 1], delay: 1000, duration: 600, easing: 'easeOutElastic(1, .5)' });
+
+document.querySelectorAll('.insight-card, .goal-card, .lump-item').forEach(el => {
+  el.addEventListener('mouseenter', () => anime({ targets: el, scale: 1.02, translateY: -2, duration: 300, easing: 'easeOutQuad' }));
+  el.addEventListener('mouseleave', () => anime({ targets: el, scale: 1,    translateY:  0, duration: 300, easing: 'easeOutQuad' }));
+});
+</script>
+</body>
+</html>
